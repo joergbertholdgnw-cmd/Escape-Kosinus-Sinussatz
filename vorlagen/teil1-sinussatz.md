@@ -1,4 +1,4 @@
-# Escape-Spiel „Der Sinussatz“ – Klasse 10
+# Escape-Spiel „Der Sinussatz“ – Jahrgang 9
 
 ## Designentscheidungen (Zusammenfassung)
 
@@ -22,7 +22,7 @@ Annahme: Der Kosinussatz ist bereits bekannt, weil die Lernenden zwischen Sinus-
 > Den folgenden Block vollständig in Claude (oder ein anderes KI-Werkzeug) kopieren.
 
 ```
-Erstelle eine eigenständige, interaktive HTML-Anwendung (eine einzige Datei mit HTML, CSS und JavaScript, ohne externe Abhängigkeiten außer optional einer CDN-Schriftart) für ein digitales Escape-Spiel zum Thema „Der Sinussatz“ für Schülerinnen und Schüler der Klasse 10 eines Gymnasiums. Alle Texte auf Deutsch, Schülerinnen und Schüler werden mit „du“ angesprochen.
+Erstelle eine eigenständige, interaktive HTML-Anwendung (eine einzige Datei mit HTML, CSS und JavaScript, ohne externe Abhängigkeiten außer optional einer CDN-Schriftart) für ein digitales Escape-Spiel zum Thema „Der Sinussatz“ für Schülerinnen und Schüler des Jahrgangs 9 eines Gymnasiums. Alle Texte auf Deutsch, Schülerinnen und Schüler werden mit „du“ angesprochen.
 
 RAHMENHANDLUNG
 Die Lernenden sind in einem alten Vermessungsamt eingeschlossen. Jeder der 8 Räume ist mit einem Zahlenschloss gesichert. Wer einen Raum löst, erhält einen Buchstaben. Die 8 Buchstaben ergeben am Ende das Lösungswort DREIECKE, mit dem sich die Ausgangstür öffnet.
