@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Das Vermessungsamt – Teil 2</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<!-- Keine externen Schriften oder Skripte: Die Seite lädt nichts von fremden Servern. -->
 <style>
 [hidden]{display:none!important} body{margin:0} img{max-width:100%}
 /* Layout: Feldbuch auf Millimeterpapier. Kopf mit Schlössern, darunter ein Raum als Zeichenblatt: Skizze links, Arbeitsschritte rechts. */
@@ -24,9 +22,9 @@
   --ok: #2c7a4b;
   --ok-soft: #dcefe2;
   --water: #cfe1ee;
-  --font-display: "Zilla Slab", "Rockwell", Georgia, serif;
-  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: "Rockwell", "Roboto Slab", "Zilla Slab", Georgia, "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -185,7 +183,7 @@ details.formulas summary { cursor: pointer; font-weight: 700; }
 .confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 15px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ===== Ergänzungen für Teil 2: Stufenfarben, Start- und Zwischenkarten, Tipps, berechnete Werte ===== */
+/* ===== Ergänzungen: Stufenfarben, Start- und Zwischenkarten, Tipps, berechnete Werte ===== */
 :root { --st1: #1d5c88; --st2: #9a5f0c; --st3: #7b3d72; --st3-soft: #f1e1ee; --grass: #e1eedb; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --st1: #74b4e0; --st2: #e2aa52; --st3: #d595c9; --st3-soft: #3a2236; --grass: #1a2b1f; }
@@ -242,6 +240,28 @@ svg .fade { opacity: 0; animation: fade .5s ease-out 1.2s forwards; }
 td.stage-cell { font-size: 13px; color: var(--muted); white-space: nowrap; }
 
 .tag.t-Modellieren { color: var(--st3); background: var(--st3-soft); }
+
+/* ===== Version 2: Struktur auf Wunsch, Kontrollfrage, Skizze vergrößern, Auswertung ===== */
+.btn.ghost { min-height: 44px; }
+.clock { cursor: pointer; min-height: 44px; }
+.tag.t-Planen { color: var(--st3); background: var(--st3-soft); }
+.gate { border: 1px dashed var(--brass); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; background: var(--brass-soft); }
+.pickalt { font-size: 15px; color: var(--muted); }
+.pickalt .btn.ghost { color: var(--ink); }
+.sketch-btn { display: none; }
+@media (max-width: 760px) { .sketch-btn { display: inline-block; } }
+figure.sketch .zoom-btn { margin-left: auto; font-size: 13px; background: none; border: 1px solid var(--rule); border-radius: 4px; color: var(--muted); padding: 2px 8px; }
+figure.sketch.zoom { position: fixed; inset: 0; z-index: 50; border-radius: 0; border: 0; display: grid; align-content: center; padding: 16px; overflow: auto; }
+figure.sketch.zoom svg { max-height: 78vh; }
+.teacher-warn { border-left: 4px solid var(--brass); background: var(--brass-soft); padding: 8px 12px; border-radius: 6px; margin: 0; }
+.bonus-list { display: grid; gap: 8px; }
+.bonus-item { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+.bonus-item p { margin: 0; flex: 1; min-width: 200px; }
+.namefield input { font: inherit; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); width: min(100%, 18ch); }
+.namefield { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.foot { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 15px; color: var(--muted); }
+h3.sub { font-family: var(--font-display); margin: 4px 0 0; font-size: 19px; }
+.teacher { max-width: 100%; } .teacher select { max-width: min(60vw, 320px); }
 </style>
 </head>
 <body>
@@ -253,33 +273,55 @@ td.stage-cell { font-size: 13px; color: var(--muted); white-space: nowrap; }
     </div>
     <div class="tools">
       <span id="teacherBox"></span>
-      <span class="clock" id="clock" aria-label="Verstrichene Zeit">00:00</span>
+      <button class="clock" id="clock" type="button">00:00</button>
       <span id="restartBox"><button class="btn ghost" id="restart" type="button">Neu starten</button></span>
     </div>
   </header>
 
-  <ol class="locks" id="locks" aria-label="Fortschritt: acht Akten"></ol>
+  <ol class="locks" id="locks" aria-label="Fortschritt: acht Schlösser"></ol>
   <div class="stagekey" id="stagekey"></div>
 
   <main class="sheet" id="main" tabindex="-1"></main>
 
   <details class="formulas">
     <summary>Formelkarte aufklappen</summary>
-    <div class="fgrid">
-      <div><h3>Sinussatz</h3><p>a / sin α = b / sin β = c / sin γ</p><small>Braucht ein vollständiges Paar aus Seite und Gegenwinkel.</small></div>
-      <div><h3>Kosinussatz (Seite)</h3><p>a² = b² + c² − 2·b·c·cos α</p><small>Zwei Seiten und der eingeschlossene Winkel sind bekannt.</small></div>
-      <div><h3>Kosinussatz (Winkel)</h3><p>cos α = (b² + c² − a²) / (2·b·c)</p><small>Alle drei Seiten sind bekannt.</small></div>
-      <div><h3>Winkelsumme</h3><p>α + β + γ = 180°</p><small>Gegenüber der größten Seite liegt der größte Winkel.</small></div>
-      <div><h3>Entscheidungshilfe</h3><p>SSS, SWS → Kosinussatz<br>WSW, SsW → Sinussatz</p><small>SsW: Liegt der Winkel der kürzeren Seite gegenüber, kann es zwei Lösungen geben.</small></div>
-    </div>
+    <div class="fgrid" id="formulas"></div>
   </details>
+  <div class="foot" id="foot"></div>
+  <div id="announce" class="sr" aria-live="polite"></div>
 </div>
 
 <script>
 (function () {
 'use strict';
 
-const D2R = Math.PI / 180;
+/* ===================================================================
+   DATEN: Texte, Aufgaben, Lösungen, Hinweise und typische Fehlwerte.
+   Hier kann die Lehrkraft Werte und Formulierungen anpassen.
+
+   Schritt-Typen: pick (Seite in der Skizze antippen), choice (Auswahl, wird gemischt; fixed: true = feste Reihenfolge),
+   decide (Verfahren + Begründung), number (eine Zahl), multi (mehrere Zahlen, Reihenfolge egal;
+   allowBlank: true = Felder dürfen leer bleiben, missingHint = Hinweis, wenn eine Lösung fehlt), sort (Zuordnung).
+   specials: typische Fehlwerte mit gezieltem Hinweis. also: weitere korrekte Verfahrenswahl.
+   direct: In Stufe III wird zuerst nur das Ergebnis gefragt. Erst auf Wunsch („Ich brauche eine Struktur“)
+   erscheinen die Teilschritte. Wer direkt richtig rechnet, macht bei Schritt skipTo weiter.
+   sketch.labels: Beschriftungen [Text, Stil]; sketch.updates: Beschriftung ändert sich, sobald Schritt „after“ gelöst ist.
+   =================================================================== */
+const CONFIG = {
+  key: 'escape-sinus-kosinussatz-teil2-v2',
+  title: 'Das Vermessungsamt – Teil 2',
+  unit: 'Akte', unitPl: 'Akten',
+  startEyebrow: 'Teil 2 · Ein neuer Auftrag', startTitle: 'Das Archiv', startButton: 'Archiv betreten',
+  startText: [
+    'Aus dem alten Vermessungsamt bist du entkommen. Jetzt kommt die Amtsleiterin mit einem Auftrag: Im Archiv liegen acht unerledigte Vermessungsakten, jede mit einem Zahlenschloss gesichert.',
+    'Wer eine Akte richtig bearbeitet, erhält einen Buchstaben. Die acht Buchstaben ergeben eine alte Berufsbezeichnung, und die ist das Passwort für den Ausgang.'
+  ],
+  doorTitle: 'Das Passwort',
+  doorStory: 'Die Meisterfrage ist gelöst. Am Ausgang des Archivs verlangt ein Terminal ein Passwort: die alte Berufsbezeichnung für Landvermesser. Setze deine Buchstaben in der Reihenfolge der Akten zusammen.',
+  endTitle: 'GEOMETER – Auftrag erledigt!',
+  endText: 'Der Ausgang öffnet sich. „Geometer“ ist der alte Name für Landvermesser, und das bist du jetzt auch.'
+};
+
 const RAD = 'Dein Ergebnis sieht aus, als stünde der Taschenrechner im Bogenmaß (RAD). Stell ihn auf Grad (DEG) um und rechne noch einmal.';
 const INV = 'Das ist der Sinus- bzw. Kosinuswert. Um den Winkel selbst zu erhalten, brauchst du die Taste sin⁻¹ bzw. cos⁻¹.';
 
@@ -298,22 +340,25 @@ const REASONS = [
 const DECIDE_HINTS = [
   'Sieh dir an, welche Größen gegeben sind und welche einander gegenüberliegen.',
   'Der Sinussatz braucht ein vollständiges Paar aus Seite und Gegenwinkel. Der Kosinussatz passt, wenn zwei Seiten und der eingeschlossene Winkel oder alle drei Seiten bekannt sind.',
-  'Entscheidungshilfe: SSS oder SWS → Kosinussatz. WSW oder SsW → Sinussatz.'
+  'Entscheidungshilfe: SSS oder SWS → Kosinussatz. WSW oder SSW → Sinussatz.'
 ];
 const RW_HINT = 'Ist hier wirklich ein Winkel von 90° bekannt? Prüfe die gegebenen Winkel.';
+
+const FORMULAS = [
+  ['Sinussatz', ['a / sin α = b / sin β = c / sin γ'], 'Braucht ein vollständiges Paar aus Seite und Gegenwinkel.'],
+  ['Kosinussatz (Seite)', ['a² = b² + c² − 2·b·c·cos α'], 'Zwei Seiten und der eingeschlossene Winkel sind bekannt.'],
+  ['Kosinussatz (Winkel)', ['cos α = (b² + c² − a²) / (2·b·c)'], 'Alle drei Seiten sind bekannt.'],
+  ['Winkelsumme', ['α + β + γ = 180°'], 'Gegenüber der größten Seite liegt der größte Winkel.'],
+  ['Entscheidungshilfe', ['SSS, SWS → Kosinussatz', 'WSW, SSW → Sinussatz'], 'SsW: Der Winkel liegt der längeren Seite gegenüber, es gibt genau ein Dreieck. sSW: Der Winkel liegt der kürzeren Seite gegenüber, es kann 0, 1 oder 2 Dreiecke geben.']
+];
 
 const STAGES = [
   null,
   { name: 'Stufe I', title: 'Anwenden', text: 'In den ersten drei Akten passt jeweils genau ein Satz. Finde heraus, welcher, und wende ihn sauber an.' },
   { name: 'Stufe II', title: 'Entscheiden', text: 'Jetzt musst du selbst entscheiden, welcher Satz passt. Manche Akten brauchen zwei Rechenschritte, und in einer Akte ist eine Falle versteckt.' },
-  { name: 'Stufe III', title: 'Kombinieren und Modellieren', text: 'In den letzten beiden Akten brauchst du beide Sätze in einer Aufgabe. Am Ende liefert die Mathematik zwei Möglichkeiten, und die Sachsituation entscheidet.' }
+  { name: 'Stufe III', title: 'Kombinieren und Modellieren', text: 'In den letzten beiden Akten brauchst du beide Sätze in einer Aufgabe. Plane den Weg zuerst selbst. Teilschritte gibt es nur auf Wunsch.' }
 ];
 
-/* ===== Raumdaten: Werte, Fragen, Hinweise und Fehlwerte lassen sich hier anpassen =====
-   Schritt-Typen: pick (Seite in der Skizze antippen), choice (Auswahl), decide (Verfahren + Begründung),
-   number (eine Zahl), multi (mehrere Zahlen, Reihenfolge egal), sort (Zuordnung).
-   specials: typische Fehlwerte mit gezieltem Hinweis. also: weitere korrekte Verfahrenswahl.
-   sketch.labels: Beschriftungen [Text, Stil]; sketch.updates: Beschriftung ändert sich, sobald Schritt „after“ gelöst ist. */
 const ROOMS = [
   {
     stage: 1, letter: 'G', title: 'Der neue Zaun',
@@ -334,8 +379,8 @@ const ROOMS = [
       { type: 'choice', tag: 'Ordnen', q: 'Ist ein vollständiges Paar aus Seite und Gegenwinkel bekannt?',
         options: [
           { t: 'Nein, keiner bekannten Seite liegt ein bekannter Winkel gegenüber.', ok: true },
-          { t: 'Ja, 45 m und 74°.', hint: 'Liegt der 74°-Winkel der 45-m-Seite gegenüber, oder berührt die Seite die Ecke A?' },
-          { t: 'Ja, 62 m und 74°.', hint: 'Liegt der 74°-Winkel der 62-m-Seite gegenüber, oder berührt die Seite die Ecke A?' }
+          { t: 'Ja, die Seite 45 m und der Winkel 74° bilden ein Paar.', hint: 'Liegt der 74°-Winkel der 45-m-Seite gegenüber, oder berührt die Seite die Ecke A?' },
+          { t: 'Ja, die Seite 62 m und der Winkel 74° bilden ein Paar.', hint: 'Liegt der 74°-Winkel der 62-m-Seite gegenüber, oder berührt die Seite die Ecke A?' }
         ],
         hints: ['Ein Paar besteht aus einer Seite und dem Winkel in der Ecke, die die Seite nicht berührt.', 'Dem Winkel bei A liegt die gesuchte Seite BC gegenüber.', 'Die gesuchte Seite gehört zum einzigen bekannten Winkel. Ein vollständiges Paar gibt es also nicht.'],
         done: 'Kein vollständiges Paar bekannt.' },
@@ -343,14 +388,17 @@ const ROOMS = [
         mhints: { sin: 'Für den Sinussatz brauchst du ein vollständiges Paar. Das gibt es hier nicht.', rw: RW_HINT },
         done: 'Kosinussatz, weil zwei Seiten und der eingeschlossene Winkel bekannt sind.' },
       { type: 'number', tag: 'Rechnen', q: 'Berechne die Länge der dritten Grenze auf zwei Nachkommastellen.', answers: [65.81], tol: 0.1, unit: 'm', label: 'BC =',
-        specials: [{ v: 4330.94, tol: 1, hint: 'Das ist BC². Hast du am Ende die Wurzel gezogen?' }, { v: 70.08, tol: 0.05, hint: RAD }, { v: 76.61, tol: 0.05, hint: 'So lang wäre die Grenze bei einem rechten Winkel. Du hast den Teil −2·b·c·cos α vergessen.' }],
+        specials: [{ v: 4330.94, tol: 1, hint: 'Das ist BC². Hast du am Ende die Wurzel gezogen?' }, { v: 70.08, tol: 0.05, hint: RAD },
+          { v: 76.61, tol: 0.05, hint: 'So lang wäre die Grenze bei einem rechten Winkel. Du hast den Teil −2·b·c·cos α vergessen.' },
+          { v: 8.93, tol: 0.05, hint: 'Hier ist wohl eine Klammer verrutscht: Nur 2 · 45 · 62 · cos 74° wird abgezogen, nicht (45² + 62² − 2 · 45 · 62) mit cos 74° multipliziert.' },
+          { v: 71.41, tol: 0.05, hint: 'Prüfe den Faktor 2 im Term −2·b·c·cos α.' }],
         hints: ['Liegt der bekannte Winkel zwischen den bekannten Seiten oder gegenüber?', 'a² = b² + c² − 2bc · cos α, hier also BC² = 45² + 62² − 2 · 45 · 62 · cos 74°.', 'Rechne im Gradmaß (DEG) und zieh am Ende die Wurzel.'],
         done: 'BC ≈ 65,81 m' },
       { type: 'choice', tag: 'Prüfen', q: 'Bei einem rechten Winkel wäre der Zaun √(45² + 62²) ≈ 76,6 m lang. Muss er bei 74° kürzer oder länger sein?',
         options: [
-          { t: 'Kürzer, weil 74° kleiner als 90° ist und die Ecke damit „enger“ wird.', ok: true },
-          { t: 'Länger, weil 74° ein großer Winkel ist.', hint: 'Stell dir vor, du klappst die beiden Grenzen weiter zusammen. Wird der Abstand der Enden größer oder kleiner?' },
-          { t: 'Genau gleich lang, der Winkel spielt keine Rolle.', hint: 'Im Kosinussatz steht der Winkel im Term −2bc · cos α. Bei 90° fällt dieser Term weg, bei 74° nicht.' }
+          { t: 'Kürzer, weil die Ecke bei 74° enger ist als bei 90°.', ok: true },
+          { t: 'Länger, weil 74° ein ziemlich großer Winkel ist.', hint: 'Stell dir vor, du klappst die beiden Grenzen weiter zusammen. Wird der Abstand der Enden größer oder kleiner?' },
+          { t: 'Gleich lang, der Winkel ändert die Länge nicht.', hint: 'Im Kosinussatz steht der Winkel im Term −2bc · cos α. Bei 90° fällt dieser Term weg, bei 74° nicht.' }
         ],
         hints: ['Für Winkel unter 90° ist cos α positiv. Was bedeutet das für den Term −2bc · cos α?'],
         done: 'Plausibel: 65,81 m < 76,6 m, weil 74° < 90°.' }
@@ -364,7 +412,7 @@ const ROOMS = [
       labels: { a: ['5,2 m', 'given'], b: ['6,8 m', 'given'], c: ['Spannweite 9,5 m', 'given'], A: ['', 'plain'], B: ['', 'plain'], C: ['γ = ?', 'ask'] },
       updates: [{ after: 2, key: 'C', t: 'γ ≈ 103,9°', st: 'calc' }] },
     steps: [
-      { type: 'pick', tag: 'Ordnen', q: 'Drei Seiten sind bekannt (SSS). Welche Seite liegt dem Firstwinkel γ gegenüber? Tippe sie in der Skizze an.', answer: 'c',
+      { type: 'pick', tag: 'Ordnen', q: 'Drei Seiten sind bekannt. Welche Seite liegt dem Firstwinkel γ gegenüber? Tippe sie in der Skizze an.', answer: 'c',
         hints: ['Welche Seite liegt dem Firstwinkel gegenüber?', 'Gegenüber heißt: Die Seite berührt die Ecke F nicht.', 'Die beiden Sparren treffen sich im First. Die dritte Seite ist es.'],
         done: 'Die Spannweite liegt γ gegenüber.' },
       { type: 'decide', tag: 'Entscheiden', method: 'cos', reason: 'sss',
@@ -376,26 +424,26 @@ const ROOMS = [
         done: 'γ ≈ 103,9°' },
       { type: 'choice', tag: 'Prüfen', q: 'Warum ist der Winkel am First stumpf?',
         options: [
-          { t: 'Weil 9,5² größer ist als 5,2² + 6,8² (90,25 > 73,28). Dann ist cos γ < 0.', ok: true },
-          { t: 'Weil die Spannweite länger als jeder einzelne Sparren ist.', hint: 'Das allein reicht nicht: Auch bei 5 m, 6 m und 7 m ist die längste Seite länger als jede andere, und trotzdem sind alle Winkel spitz.' },
-          { t: 'Weil das Dach asymmetrisch ist.', hint: 'Auch ein asymmetrisches Dach kann einen spitzen Firstwinkel haben. Vergleiche c² mit a² + b².' }
+          { t: 'Weil 9,5² größer ist als 5,2² + 6,8². Dann ist cos γ negativ.', ok: true },
+          { t: 'Weil die Spannweite länger ist als jeder der beiden Sparren.', hint: 'Das allein reicht nicht: Auch bei 5 m, 6 m und 7 m ist die längste Seite länger als jede andere, und trotzdem sind alle Winkel spitz.' },
+          { t: 'Weil das Dach asymmetrisch ist, also ungleiche Sparren hat.', hint: 'Auch ein asymmetrisches Dach kann einen spitzen Firstwinkel haben. Vergleiche c² mit a² + b².' }
         ],
         hints: ['Wäre c² genau a² + b², hätte das Dreieck einen rechten Winkel (Pythagoras). Was passiert, wenn c² größer ist?'],
-        done: 'Stumpf, weil c² > a² + b² und damit cos γ < 0.' }
+        done: 'Stumpf, weil c² > a² + b² (90,25 > 73,28) und damit cos γ < 0.' }
     ]
   },
   {
     stage: 1, letter: 'O', title: 'Die Insel im Bergsee',
     story: 'Die dritte Akte ist eine alte Seekarte. Zu einer kleinen Insel soll ein Badesteg gebaut werden. Hinüberschwimmen und messen geht nicht, peilen schon.',
     given: 'Die Messpunkte A und B am Ufer liegen 850 m auseinander. Von A aus erscheint die Insel C unter 52°, von B aus unter 67°, jeweils gemessen zur Strecke AB. Wie weit ist die Insel von A entfernt?',
-    sketch: { draw: 'tri', A: 52, B: 67, sea: true, island: true,
+    sketch: { draw: 'tri', A: 52, B: 67, sea: 'Bergsee', island: true,
       labels: { a: ['', 'plain'], b: ['AC = ?', 'ask'], c: ['850 m', 'given'], A: ['52°', 'given'], B: ['67°', 'given'], C: ['γ', 'plain'] },
       updates: [{ after: 0, key: 'C', t: '61°', st: 'calc' }, { after: 3, key: 'b', t: 'AC ≈ 894,59 m', st: 'calc' }] },
     steps: [
       { type: 'number', tag: 'Ordnen', q: 'Bestimme zuerst den Winkel γ bei der Insel C.', answers: [61], tol: 0.1, unit: '°', label: 'γ =',
         hints: ['Welcher Winkel fehlt noch? Denk an die Winkelsumme.', 'Im Dreieck ABC gilt α + β + γ = 180°.', 'Rechne 180° − 52° − 67°.'],
         done: 'γ = 61°' },
-      { type: 'choice', tag: 'Ordnen', q: 'Welcher Winkel liegt der gesuchten Strecke AC gegenüber?',
+      { type: 'choice', tag: 'Ordnen', q: 'Welcher Winkel liegt der gesuchten Strecke AC gegenüber?', fixed: true,
         options: [
           { t: 'der Winkel bei A (52°)', hint: 'A ist ein Endpunkt der Strecke AC. Gegenüber liegt die Ecke, die die Strecke nicht berührt.' },
           { t: 'der Winkel bei B (67°)', ok: true },
@@ -407,14 +455,14 @@ const ROOMS = [
         mhints: { cos: 'Du kennst nur eine Seite, nämlich AB. Für den Kosinussatz bräuchtest du mindestens zwei.', rw: 'Keiner der drei Winkel beträgt 90°.' },
         done: 'Sinussatz mit dem vollständigen Paar AB = 850 m und γ = 61°.' },
       { type: 'number', tag: 'Rechnen', q: 'Berechne die Entfernung AC auf zwei Nachkommastellen.', answers: [894.59], tol: 0.1, unit: 'm', label: 'AC =',
-        specials: [{ v: 765.83, tol: 0.2, hint: 'Liegt 52° wirklich AC gegenüber? Du hast den Winkel bei A verwendet.' }, { v: 752.69, tol: 0.5, hint: RAD }, { v: 807.6, tol: 0.5, hint: 'Hast du Zähler und Nenner vertauscht? Die gesuchte Seite gehört zu sin 67°.' }],
+        specials: [{ v: 765.83, tol: 0.2, hint: 'Liegt 52° wirklich AC gegenüber? Du hast den Winkel bei A verwendet.' }, { v: 752.69, tol: 0.5, hint: RAD }, { v: 807.63, tol: 0.5, hint: 'Hast du Zähler und Nenner vertauscht? Die gesuchte Seite gehört zu sin 67°.' }],
         hints: ['Welcher Winkel liegt AC gegenüber? Er gehört in den Zähler.', 'Das vollständige Paar ist AB = 850 m mit γ = 61°.', 'AC / sin 67° = 850 / sin 61°, also AC = 850 · sin 67° / sin 61°.'],
         done: 'AC ≈ 894,59 m' },
       { type: 'choice', tag: 'Prüfen', q: 'Ist AC länger als AB? Prüfe mit den gegenüberliegenden Winkeln.',
         options: [
-          { t: 'Ja, weil der Gegenwinkel von AC (67°) größer ist als der Gegenwinkel von AB (61°).', ok: true },
-          { t: 'Nein, weil 52° kleiner als 61° ist.', hint: 'Der Winkel 52° sitzt in A und liegt AC nicht gegenüber.' },
-          { t: 'Das kann man ohne Rechnung nicht sagen.', hint: 'Im Dreieck gilt: Je größer der Winkel, desto länger die gegenüberliegende Seite.' }
+          { t: 'Ja, denn der Gegenwinkel von AC (67°) ist größer als der von AB (61°).', ok: true },
+          { t: 'Nein, denn der Winkel bei A (52°) ist kleiner als der Winkel bei C (61°).', hint: 'Der Winkel 52° sitzt in A und liegt AC nicht gegenüber.' },
+          { t: 'Das lässt sich ohne eine weitere Rechnung nicht entscheiden.', hint: 'Im Dreieck gilt: Je größer der Winkel, desto länger die gegenüberliegende Seite.' }
         ],
         hints: ['Vergleiche die Gegenwinkel der beiden Strecken.'],
         done: 'Plausibel: 67° > 61°, also AC > AB.' }
@@ -432,16 +480,16 @@ const ROOMS = [
           { k: 'sws', t: 'Kosinussatz (SWS)' },
           { k: 'sss', t: 'Kosinussatz (SSS)' },
           { k: 'wsw', t: 'Sinussatz (WSW)' },
-          { k: 'ssw', t: 'Sinussatz – Vorsicht, evtl. zwei Lösungen (SsW)' }
+          { k: 'ssw', t: 'Sinussatz, Vorsicht: sSW, evtl. zwei Lösungen' }
         ],
         cards: [
-          { t: 'Eine 6 m lange Leiter lehnt unter 70° an einer senkrechten Wand. Wie hoch reicht sie?', z: ['rw'] },
+          { t: 'Eine 6 m lange Leiter lehnt an einer senkrechten Wand und bildet mit dem Boden einen Winkel von 70°. Wie hoch reicht sie?', z: ['rw'] },
           { t: 'Zwei Wanderwege gehen von einer Kreuzung ab (3,2 km und 4,5 km) und bilden 58°. Wie weit liegen die Enden auseinander?', z: ['sws'] },
           { t: 'Ein dreieckiges Segel hat die Seiten 4 m, 5 m und 6 m. Wie groß ist der Winkel am Mast?', z: ['sss'] },
           { t: 'Zwei Förster peilen ein Feuer von den Enden einer 2 km langen Strecke unter 48° und 71° an. Wie weit ist das Feuer entfernt?', z: ['wsw'] },
-          { t: 'Ein Stützbalken: Zwei Seiten sind bekannt und der Winkel gegenüber der kürzeren Seite.', z: ['ssw'] }
+          { t: 'Ein 6 m langer Träger steht schräg und bildet mit dem Boden 35°. Von seinem oberen Ende soll ein 4 m langer Stützbalken zum Boden reichen. Wie weit vom Fuß des Trägers trifft er auf?', z: ['ssw'] }
         ],
-        hints: ['Gibt es einen rechten Winkel? Eine senkrechte Wand steht im rechten Winkel zum Boden.', 'Ist ein Paar aus Seite und gegenüberliegendem Winkel vollständig? Bei zwei Winkeln kannst du den dritten über die Winkelsumme ergänzen.', 'Liegt der bekannte Winkel zwischen den Seiten oder einer Seite gegenüber?'],
+        hints: ['Gibt es einen rechten Winkel? Eine senkrechte Wand steht im rechten Winkel zum Boden.', 'Ist ein Paar aus Seite und gegenüberliegendem Winkel vollständig? Bei zwei Winkeln kannst du den dritten über die Winkelsumme ergänzen.', 'Liegt der bekannte Winkel zwischen zwei bekannten Seiten oder einer Seite gegenüber? Und wenn gegenüber: der kürzeren oder der längeren?'],
         done: 'Alle Aufträge liegen im richtigen Fach.' }
     ]
   },
@@ -456,7 +504,7 @@ const ROOMS = [
       { type: 'choice', tag: 'Ordnen', q: 'Schritt 1: Du brauchst zuerst den Abstand Ball–rechter Pfosten. Wo liegt der 72°-Winkel im Dreieck Ball–L–R?',
         options: [
           { t: 'zwischen den Seiten 16 m und 7,32 m', ok: true },
-          { t: 'gegenüber der Seite 16 m', hint: 'Der Winkel sitzt am linken Pfosten L. Berührt die 16-m-Strecke den Punkt L?' },
+          { t: 'gegenüber der Seite mit 16 m', hint: 'Der Winkel sitzt am linken Pfosten L. Berührt die 16-m-Strecke den Punkt L?' },
           { t: 'gegenüber der Torbreite 7,32 m', hint: 'Die Torlinie beginnt am linken Pfosten L, genau dort, wo der 72°-Winkel liegt.' }
         ],
         hints: ['Zeichne das Dreieck Ball–linker Pfosten–rechter Pfosten.', 'Der 72°-Winkel liegt zwischen 16 m und 7,32 m.'],
@@ -478,9 +526,9 @@ const ROOMS = [
         done: 'Schusswinkel ≈ 26,9°' },
       { type: 'choice', tag: 'Prüfen', q: 'Musst du hier mit einer zweiten Lösung für den Schusswinkel rechnen?',
         options: [
-          { t: 'Nein. Die Torbreite ist die kürzeste Seite, also ist ihr Gegenwinkel der kleinste und damit spitz.', ok: true },
-          { t: 'Ja, beim Sinussatz gibt es immer zwei Lösungen.', hint: 'Prüfe den stumpfen Kandidaten 180° − 26,9° = 153,1° mit der Winkelsumme.' },
-          { t: 'Ja, weil der Ball weit vom Tor entfernt ist.', hint: 'Die Entfernung allein entscheidet nicht. Welche Seite ist die kürzeste im Dreieck?' }
+          { t: 'Nein, denn der kürzesten Seite liegt der kleinste Winkel gegenüber.', ok: true },
+          { t: 'Ja, denn beim Sinussatz gibt es immer zwei Lösungen.', hint: 'Prüfe den stumpfen Kandidaten 180° − 26,9° = 153,1° mit der Winkelsumme.' },
+          { t: 'Ja, denn der Ball liegt recht weit vom Tor entfernt.', hint: 'Die Entfernung allein entscheidet nicht. Welche Seite ist die kürzeste im Dreieck?' }
         ],
         hints: ['Der kürzesten Seite liegt der kleinste Winkel gegenüber. Kann der kleinste Winkel stumpf sein?'],
         done: 'Eindeutig: Der Schusswinkel liegt der kürzesten Seite gegenüber und ist spitz.' }
@@ -491,33 +539,37 @@ const ROOMS = [
     story: 'Ein Funkspruch der Küstenwache landet im Archiv. Ein Segelboot hat unterwegs den Kurs gewechselt. Die Küstenwache will wissen, wo es jetzt ist.',
     given: 'Das Boot fährt vom Hafen H aus 14 km geradeaus bis zur Boje B. Dort ändert es seinen Kurs um 35° nach Steuerbord (rechts) und fährt 9 km weiter bis zum Punkt P. Wie weit ist es jetzt vom Hafen entfernt? Um wie viel Grad weicht die Richtung zu P vom ursprünglichen Kurs ab (Winkel bei H)?',
     sketch: { draw: 'course',
-      labels: { HB: ['14 km', 'given'], BP: ['9 km', 'given'], HP: ['HP = ?', 'ask'], ext: ['35°', 'given'], B: ['?', 'ask'], H: ['?', 'ask'] },
-      updates: [{ after: 0, key: 'B', t: '145°', st: 'calc' }, { after: 2, key: 'HP', t: 'HP ≈ 21,99 km', st: 'calc' }, { after: 4, key: 'H', t: '≈ 13,6°', st: 'calc' }] },
+      labels: { HB: ['14 km', 'given'], BP: ['9 km', 'given'], HP: ['HP = ?', 'ask'], ext: ['35°', 'given'], B: ['', 'plain'], H: ['?', 'ask'] },
+      updates: [{ after: 1, key: 'B', t: '145°', st: 'calc' }, { after: 1, key: 'HP', t: 'HP ≈ 21,99 km', st: 'calc' }, { after: 4, key: 'H', t: '≈ 13,6°', st: 'calc' }] },
     steps: [
-      { type: 'number', tag: 'Ordnen', q: 'Bestimme zuerst den Innenwinkel des Dreiecks HBP bei der Boje B.', answers: [145], tol: 0.1, unit: '°', label: '∠B =',
-        specials: [{ v: 35, tol: 0.1, hint: 'Der 35°-Winkel liegt außen, zwischen der gestrichelten Verlängerung und dem neuen Kurs. Welcher Winkel liegt im Dreieck?' }],
-        hints: ['Skizziere den Kurswechsel. Welcher Winkel liegt im Dreieck?', 'Die Verlängerung des alten Kurses und die Strecke BH bilden zusammen eine gerade Linie (180°).', 'Innenwinkel = 180° − Kursänderung.'],
-        done: 'Innenwinkel bei B = 145°' },
       { type: 'decide', tag: 'Entscheiden', q2: 'Schritt 1: Mit welchem Verfahren berechnest du die Entfernung HP?', method: 'cos', reason: 'sws',
         mhints: { sin: 'Ist ein vollständiges Paar bekannt? Dem Winkel bei B liegt die gesuchte Strecke HP gegenüber.', rw: RW_HINT },
-        done: 'Schritt 1: Kosinussatz, weil 14 km, 9 km und der eingeschlossene Winkel 145° bekannt sind.' },
+        done: 'Schritt 1: Kosinussatz, weil 14 km, 9 km und der Winkel bei B dazwischen bekannt sind.' },
       { type: 'number', tag: 'Rechnen', q: 'Berechne die Entfernung HP auf zwei Nachkommastellen.', answers: [21.99], tol: 0.1, unit: 'km', label: 'HP =',
-        specials: [{ v: 8.40, tol: 0.1, hint: 'Das Boot ist fast 23 km gefahren und hat nur leicht den Kurs geändert. Kann es nur 8,4 km vom Hafen entfernt sein? Prüfe den Winkel.' }, { v: 483.43, tol: 0.5, hint: 'Das ist HP². Ziehe noch die Wurzel.' }, { v: 7.37, tol: 0.05, hint: RAD }],
-        hints: ['Skizziere den Kurswechsel. Welcher Winkel liegt im Dreieck?', 'HP² = 14² + 9² − 2 · 14 · 9 · cos 145°.', 'cos 145° ist negativ. Der Term −2 · 14 · 9 · cos 145° wird dadurch positiv.'],
+        specials: [{ v: 8.40, tol: 0.1, hint: 'Das Boot ist fast 23 km gefahren und hat nur leicht den Kurs geändert. Kann es nur 8,4 km vom Hafen entfernt sein? Prüfe, welchen Winkel bei B du eingesetzt hast.' }, { v: 70.57, tol: 0.5, hint: 'Das ist HP², und außerdem ist der Winkel bei B noch nicht der richtige. Welcher Winkel liegt im Dreieck HBP?' }, { v: 483.43, tol: 0.5, hint: 'Das ist HP². Ziehe noch die Wurzel.' }, { v: 7.37, tol: 0.05, hint: RAD }],
+        hints: ['Welcher Winkel liegt im Dreieck HBP bei der Boje B? Die 35° liegen außerhalb, zwischen der Verlängerung des alten Kurses und dem neuen Kurs.', 'Innenwinkel bei B = 180° − 35° = 145°.', 'HP² = 14² + 9² − 2 · 14 · 9 · cos 145°. cos 145° ist negativ, der Term wird dadurch positiv.'],
         done: 'HP ≈ 21,99 km' },
+      { type: 'choice', tag: 'Prüfen', q: 'Welchen Winkel bei B hast du in den Kosinussatz eingesetzt, und warum?',
+        options: [
+          { t: '145°, denn das ist der Innenwinkel des Dreiecks HBP bei B.', ok: true },
+          { t: '35°, denn um diesen Winkel hat das Boot seinen Kurs geändert.', hint: 'Die 35° liegen zwischen der Verlängerung des alten Kurses und dem neuen Kurs, also außerhalb des Dreiecks.' },
+          { t: '55°, denn die Kursänderung muss man von 90° abziehen.', hint: 'Die Verlängerung des alten Kurses und die Strecke BH bilden zusammen eine gerade Linie, also 180°.' }
+        ],
+        hints: ['Im Kosinussatz steht immer ein Innenwinkel des Dreiecks.'],
+        done: 'Innenwinkel bei B = 180° − 35° = 145°, nicht die Kursänderung 35°.' },
       { type: 'decide', tag: 'Entscheiden', q2: 'Schritt 2: Mit welchem Verfahren bestimmst du den Winkel bei H?', method: 'sin', reason: 'paar',
         also: [['cos', 'sss']], alsoDone: 'Schritt 2: Kosinussatz (SSS) geht auch. Mit dem Paar HP und 145° ist der Sinussatz kürzer.',
         mhints: { rw: RW_HINT },
         done: 'Schritt 2: Sinussatz, weil HP und 145° ein vollständiges Paar bilden.' },
       { type: 'number', tag: 'Rechnen', q: 'Berechne den Winkel bei H auf eine Nachkommastelle.', answers: [13.58], tol: 0.2, unit: '°', label: '∠H =',
         specials: [{ v: 0.235, tol: 0.005, hint: INV }, { v: 21.42, tol: 0.2, hint: 'Das ist der Winkel bei P. Gesucht ist der Winkel bei H. Welche Seite liegt ihm gegenüber?' }],
-        hints: ['Für Schritt 2: Welche Seite liegt dem Winkel bei H gegenüber?', 'Dem Winkel bei H liegt die Strecke BP = 9 km gegenüber.', 'sin(∠H) = 9 · sin 145° / 21,99. Wende danach sin⁻¹ an.'],
+        hints: ['Welche Seite liegt dem Winkel bei H gegenüber?', 'Dem Winkel bei H liegt die Strecke BP = 9 km gegenüber.', 'sin(∠H) = 9 · sin 145° / 21,99. Wende danach sin⁻¹ an.'],
         done: 'Winkel bei H ≈ 13,6°' },
       { type: 'choice', tag: 'Prüfen', q: 'Warum ist der Winkel bei H eindeutig, obwohl der Sinussatz verwendet wurde?',
         options: [
-          { t: 'Weil das Dreieck mit 145° schon seinen stumpfen Winkel hat. Ein zweiter stumpfer Winkel ist unmöglich.', ok: true },
-          { t: 'Weil 9 km kürzer als 14 km ist.', hint: 'Das stimmt zwar, aber entscheidend ist: Wie viele stumpfe Winkel kann ein Dreieck haben?' },
-          { t: 'Weil der Taschenrechner nur einen Wert ausgibt.', hint: 'Der Taschenrechner gibt immer nur den spitzen Winkel aus. Ob auch der stumpfe passt, musst du selbst prüfen.' }
+          { t: 'Weil das Dreieck mit 145° schon einen stumpfen Winkel hat.', ok: true },
+          { t: 'Weil die Strecke BP mit 9 km kürzer ist als HB mit 14 km.', hint: 'Das stimmt zwar, entscheidet aber nicht. Wie viele stumpfe Winkel kann ein Dreieck haben?' },
+          { t: 'Weil der Taschenrechner bei sin⁻¹ nur einen Wert ausgibt.', hint: 'Der Taschenrechner gibt immer nur den spitzen Winkel aus. Ob auch der stumpfe passt, musst du selbst prüfen.' }
         ],
         hints: ['Prüfe den Kandidaten 180° − 13,6° = 166,4° mit der Winkelsumme.'],
         done: 'Eindeutig, weil 145° bereits der stumpfe Winkel ist.' }
@@ -527,14 +579,18 @@ const ROOMS = [
     stage: 3, letter: 'E', title: 'Das Viereck-Grundstück',
     story: 'Die vorletzte Akte ist ein Bauplan. Das Grundstück ist kein Dreieck, sondern ein Viereck. Eine Grenze fehlt im Grundbuch.',
     given: 'Das Grundstück ABCD wurde vermessen: AB = 60 m, BC = 45 m, ∠B = 110°, CD = 50 m, ∠D = 95°. Wie lang ist die Grenze AD?',
-    sketch: { draw: 'quad',
+    sketch: { draw: 'quad', hl: [1, 1, 1, 2, 2, 2, 2, 2, 0],
       labels: { AB: ['60 m', 'given'], BC: ['45 m', 'given'], CD: ['50 m', 'given'], DA: ['AD = ?', 'ask'], AC: ['', 'plain'], B: ['110°', 'given'], D: ['95°', 'given'], CAD: ['', 'plain'], ACD: ['', 'plain'] },
       updates: [{ after: 1, key: 'AC', t: 'AC = ?', st: 'ask' }, { after: 2, key: 'AC', t: 'AC ≈ 86,44 m', st: 'calc' },
         { after: 4, key: 'CAD', t: '?', st: 'ask' }, { after: 5, key: 'CAD', t: '35,2°', st: 'calc' },
         { after: 5, key: 'ACD', t: '?', st: 'ask' }, { after: 6, key: 'ACD', t: '49,8°', st: 'calc' },
         { after: 7, key: 'DA', t: 'AD ≈ 66,29 m', st: 'calc' }] },
+    direct: { type: 'number', q: 'Plane den Lösungsweg selbst und berechne die Grenze AD auf zwei Nachkommastellen. Notiere deine Zwischenschritte auf dem Zettel.', answers: [66.29], tol: 0.1, unit: 'm', label: 'AD =',
+      specials: [{ v: 86.44, tol: 0.1, hint: 'Das ist die Diagonale AC, ein guter Zwischenschritt. Gesucht ist aber AD.' }, { v: 50, tol: 0.1, hint: 'Das ist CD. Welcher Winkel liegt AD im Dreieck ACD gegenüber?' }, { v: 61.47, tol: 0.1, hint: 'Das ist AC mit falschem Vorzeichen: cos 110° ist negativ.' }],
+      hints: ['Ein Viereck kannst du mit einer Diagonale in zwei Dreiecke zerlegen. In welchem Teildreieck reichen die Angaben schon?', 'Berechne im Dreieck ABC die Diagonale AC. Danach ist im Dreieck ACD ein vollständiges Paar bekannt.', 'Für AD brauchst du den Winkel, der AD im Dreieck ACD gegenüberliegt.'],
+      skipTo: 8, done: 'AD ≈ 66,29 m, den Weg hast du selbst geplant.' },
     steps: [
-      { type: 'choice', tag: 'Ordnen', q: 'Die Diagonale AC teilt das Grundstück in zwei Dreiecke. In welchem Teildreieck reichen die Angaben schon für eine Rechnung?',
+      { type: 'choice', tag: 'Ordnen', q: 'Die Diagonale AC teilt das Grundstück in zwei Dreiecke. In welchem Teildreieck reichen die Angaben schon für eine Rechnung?', fixed: true,
         options: [
           { t: 'im Dreieck ABC', ok: true },
           { t: 'im Dreieck ACD', hint: 'Im Dreieck ACD kennst du nur CD und ∠D. Von AC und AD ist noch nichts bekannt.' },
@@ -549,7 +605,7 @@ const ROOMS = [
         specials: [{ v: 61.47, tol: 0.1, hint: 'cos 110° ist negativ. Achte auf das Vorzeichen: Minus mal Minus ergibt Plus.' }, { v: 7471.91, tol: 1, hint: 'Das ist AC². Ziehe noch die Wurzel.' }, { v: 104.97, tol: 0.1, hint: RAD }],
         hints: ['Teile das Viereck entlang der Diagonalen AC.', 'AC² = 60² + 45² − 2 · 60 · 45 · cos 110°.', 'cos 110° ist negativ, AC wird also länger als bei einem rechten Winkel.'],
         done: 'AC ≈ 86,44 m' },
-      { type: 'choice', tag: 'Ordnen', q: 'Jetzt im Dreieck ACD: Welcher Winkel liegt der Diagonalen AC gegenüber?',
+      { type: 'choice', tag: 'Ordnen', q: 'Jetzt im Dreieck ACD: Welcher Winkel liegt der Diagonalen AC gegenüber?', fixed: true,
         options: [
           { t: 'der Winkel bei D (95°)', ok: true },
           { t: 'der Winkel bei A', hint: 'A ist ein Endpunkt von AC. Gegenüber liegt die Ecke, die AC nicht berührt.' },
@@ -573,31 +629,36 @@ const ROOMS = [
         done: 'AD ≈ 66,29 m' },
       { type: 'choice', tag: 'Prüfen', q: 'Warum passte im Dreieck ABC der Kosinussatz, im Dreieck ACD aber der Sinussatz?',
         options: [
-          { t: 'In ABC lag der bekannte Winkel zwischen den Seiten. In ACD war mit AC und ∠D ein vollständiges Paar bekannt.', ok: true },
-          { t: 'Weil ABC größer ist als ACD.', hint: 'Die Größe des Dreiecks spielt keine Rolle. Entscheidend ist, welche Stücke bekannt sind.' },
-          { t: 'Weil man in jedem Viereck immer erst den Kosinussatz und dann den Sinussatz braucht.', hint: 'Eine feste Reihenfolge gibt es nicht. Wo lag der bekannte Winkel jeweils?' }
+          { t: 'In ABC lag der Winkel zwischen den Seiten, in ACD war ein Paar bekannt.', ok: true },
+          { t: 'Weil das Dreieck ABC eine größere Fläche hat als das Dreieck ACD.', hint: 'Die Größe des Dreiecks spielt keine Rolle. Entscheidend ist, welche Stücke bekannt sind.' },
+          { t: 'Weil man im Viereck immer erst den Kosinussatz und dann den Sinussatz braucht.', hint: 'Eine feste Reihenfolge gibt es nicht. Wo lag der bekannte Winkel jeweils?' }
         ],
         hints: ['Vergleiche, wo in den beiden Dreiecken der bekannte Winkel liegt.'],
-        done: 'SWS in ABC, vollständiges Paar in ACD.' }
+        done: 'SWS in ABC, vollständiges Paar AC und ∠D in ACD.' }
     ]
   },
   {
     stage: 3, letter: 'R', title: 'Die verlorene Drohne',
-    story: 'Die letzte Akte ist ein Notfall. Eine Vermessungsdrohne hat den Funkkontakt verloren. Zwei Bodenstationen haben noch Messwerte gesendet.',
+    story: 'Die letzte Akte ist ein Notfall. Eine Vermessungsdrohne hat den Funkkontakt verloren. Zwei Bodenstationen haben noch Messwerte gesendet. Wir rechnen auf der Karte, also in der Draufsicht.',
     given: 'Station A meldet: Abstand zur Drohne 120 m. Die Stationen A und B sind 150 m voneinander entfernt. Station B peilt die Drohne unter 40° zur Strecke BA an. Wie weit ist die Drohne von Station B entfernt?',
     sketch: { draw: 'drone',
       labels: { AB: ['150 m', 'given'], B: ['40°', 'given'] } },
+    direct: { type: 'multi', q: 'Plane selbst: Berechne alle möglichen Entfernungen der Drohne von Station B auf zwei Nachkommastellen. Gibt es nur eine, lass das zweite Feld leer.', answers: [186.35, 43.47], tol: 0.15, unit: 'm', labels: ['1. Möglichkeit:', '2. Möglichkeit:'], allowBlank: true,
+      missingHint: 'Dein Wert stimmt. Ist das wirklich die einzige mögliche Lage der Drohne? Prüfe auch den stumpfen Winkel bei der Drohne.',
+      specials: [{ v: 53.46, tol: 0.2, hint: 'Das ist ein Winkel bei der Drohne. Gesucht sind die Entfernungen.' }, { v: 126.54, tol: 0.2, hint: 'Das ist ein Winkel bei der Drohne. Gesucht sind die Entfernungen.' }, { v: 0.803, tol: 0.005, hint: INV }],
+      hints: ['Welcher Fall liegt vor? Liegt der bekannte Winkel der längeren oder der kürzeren Seite gegenüber?', 'Mit dem Paar 120 m und 40° bestimmst du zuerst den Winkel bei der Drohne. Prüfe auch 180° minus diesen Winkel.', 'Für jeden Fall: Winkel bei A über die Winkelsumme, dann BC = 120 · sin(∠A) / sin 40°.'],
+      skipTo: 4, done: 'Zwei mögliche Entfernungen: BC₁ ≈ 186,35 m und BC₂ ≈ 43,47 m.' },
     steps: [
-      { type: 'choice', tag: 'Ordnen', q: 'Welcher Fall liegt vor?',
+      { type: 'choice', tag: 'Ordnen', q: 'Welcher Fall liegt vor?', fixed: true,
         options: [
           { t: 'SSS: drei Seiten', hint: 'Wie viele Seiten kennst du? Die Entfernung von B zur Drohne ist gesucht.' },
           { t: 'SWS: zwei Seiten und der eingeschlossene Winkel', hint: 'Liegt der 40°-Winkel bei B zwischen AB und der Strecke A–Drohne? Die Strecke A–Drohne berührt B nicht.' },
           { t: 'WSW: eine Seite und zwei Winkel', hint: 'Wie viele Winkel kennst du?' },
-          { t: 'SsW: zwei Seiten und ein Winkel, der nicht eingeschlossen ist', ok: true }
+          { t: 'SSW: zwei Seiten und ein Winkel, der nicht eingeschlossen ist', ok: true }
         ],
-        hints: ['Liegt der bekannte Winkel der längeren oder der kürzeren Seite gegenüber?', 'Bekannt sind AB = 150 m, A–Drohne = 120 m und der Winkel bei B.', 'Der Winkel bei B liegt der Strecke A–Drohne gegenüber. Er ist nicht eingeschlossen.'],
-        done: 'SsW: 40° liegt der kürzeren Seite (120 m) gegenüber.' },
-      { type: 'choice', tag: 'Entscheiden', q: 'Berechne den Sinus des Winkels bei der Drohne auf deinem Zettel. Wie viele mögliche Positionen der Drohne gibt es?',
+        hints: ['Liegt der bekannte Winkel zwischen den bekannten Seiten?', 'Bekannt sind AB = 150 m, A–Drohne = 120 m und der Winkel bei B.', 'Der Winkel bei B liegt der Strecke A–Drohne gegenüber. Er ist nicht eingeschlossen.'],
+        done: 'SSW, genauer sSW: Der 40°-Winkel liegt der kürzeren Seite (120 m) gegenüber.' },
+      { type: 'choice', tag: 'Entscheiden', q: 'Berechne den Sinus des Winkels bei der Drohne auf deinem Zettel. Wie viele mögliche Positionen der Drohne gibt es?', fixed: true,
         options: [
           { t: '0', hint: 'Keine Lösung gäbe es, wenn der Sinuswert größer als 1 wäre. Ist das hier so?' },
           { t: '1', hint: 'Prüfe auch den stumpfen Winkel 180° − ∠C. Passt er mit 40° noch in die Winkelsumme?' },
@@ -608,54 +669,150 @@ const ROOMS = [
       { type: 'decide', tag: 'Entscheiden', q2: 'Mit welchem Verfahren bestimmst du die Winkel bei der Drohne?', method: 'sin', reason: 'paar',
         mhints: { cos: 'Der Winkel bei B liegt nicht zwischen AB und der 120-m-Strecke. Für den Kosinussatz in der SWS-Form passt das nicht.', rw: RW_HINT },
         done: 'Sinussatz mit dem Paar 120 m und 40°.' },
-      { type: 'multi', tag: 'Rechnen', q: 'Berechne beide möglichen Entfernungen von Station B zur Drohne auf zwei Nachkommastellen. Die Reihenfolge ist egal.', answers: [186.35, 43.47], tol: 0.1, unit: 'm', labels: ['BC₁ =', 'BC₂ ='], reveal: true,
+      { type: 'multi', tag: 'Rechnen', q: 'Berechne beide möglichen Entfernungen von Station B zur Drohne auf zwei Nachkommastellen. Die Reihenfolge ist egal.', answers: [186.35, 43.47], tol: 0.15, unit: 'm', labels: ['BC₁ =', 'BC₂ ='], reveal: true,
         specials: [{ v: 53.46, tol: 0.2, hint: 'Das ist ein Winkel bei der Drohne. Gesucht sind die Entfernungen BC.' }, { v: 126.54, tol: 0.2, hint: 'Das ist ein Winkel bei der Drohne. Gesucht sind die Entfernungen BC.' },
           { v: 86.54, tol: 0.2, hint: 'Das ist ein Winkel bei A. Berechne damit BC über den Sinussatz.' }, { v: 13.46, tol: 0.2, hint: 'Das ist ein Winkel bei A. Berechne damit BC über den Sinussatz.' }, { v: 0.803, tol: 0.005, hint: INV }],
-        hints: ['Prüfe auch 180° − ∠C.', 'Fall 1: ∠C₁ ≈ 53,5°, dann ∠A₁ ≈ 86,5°. Fall 2: ∠C₂ ≈ 126,5°, dann ∠A₂ ≈ 13,5°.', 'Berechne für jeden Fall den Winkel bei A und dann BC = 120 · sin(∠A) / sin 40°.'],
+        hints: ['Prüfe auch 180° − ∠C.', 'Fall 1: ∠C₁ ≈ 53,46°, dann ∠A₁ ≈ 86,54°. Fall 2: ∠C₂ ≈ 126,54°, dann ∠A₂ ≈ 13,46°. Rechne mit ungerundeten Werten weiter.', 'Für jeden Fall gilt BC = 120 · sin(∠A) / sin 40°.'],
         done: 'BC₁ ≈ 186,35 m und BC₂ ≈ 43,47 m' },
-      { type: 'choice', tag: 'Modellieren', q: 'Neue Meldung von Station B: „Die Drohne ist mehr als 100 m entfernt.“ Wo ist die Drohne?',
+      { type: 'choice', tag: 'Modellieren', q: 'Station A meldet nachträglich: „Die Drohne war zuletzt weiter von Station B entfernt als von uns.“ Wo ist die Drohne?', fixed: true,
         options: [
           { t: 'BC ≈ 186,35 m', ok: true },
-          { t: 'BC ≈ 43,47 m', hint: 'Station B meldet mehr als 100 m. Passt 43,47 m dazu?' },
-          { t: 'nicht entscheidbar', hint: 'Vergleiche beide Werte mit der Meldung von Station B. Nur einer ist größer als 100 m.' }
+          { t: 'BC ≈ 43,47 m', hint: 'Von A ist die Drohne 120 m entfernt. Ist 43,47 m mehr als 120 m?' },
+          { t: 'nicht entscheidbar', hint: 'Vergleiche beide Werte mit dem Abstand der Drohne zu Station A (120 m).' }
         ],
         hints: ['Die Mathematik liefert zwei Möglichkeiten. Die Sachsituation wählt aus.'],
-        done: 'Die Drohne ist ≈ 186,35 m von Station B entfernt.' },
-      { type: 'choice', tag: 'Prüfen', q: 'Warum liefert der Sinussatz hier zwei Winkel?',
+        done: 'Die Drohne ist ≈ 186,35 m von Station B entfernt, denn nur dieser Wert ist größer als 120 m.' },
+      { type: 'choice', tag: 'Prüfen', q: 'Warum liefert der Sinussatz hier zwei Winkel bei der Drohne?',
         options: [
-          { t: 'Weil sin x = sin(180° − x) gilt und beide Winkel zusammen mit 40° unter 180° bleiben.', ok: true },
-          { t: 'Weil die Drohne fliegt und sich bewegt.', hint: 'Es geht um die Mathematik: Welche zwei Winkel haben denselben Sinuswert?' },
-          { t: 'Weil der Taschenrechner zwei Werte anzeigt.', hint: 'Der Taschenrechner zeigt nur einen Wert. Den zweiten musst du selbst finden.' }
+          { t: 'Weil sin x = sin(180° − x) ist und beide Winkel mit 40° unter 180° bleiben.', ok: true },
+          { t: 'Weil die Drohne fliegt und deshalb an zwei Orten gemessen wurde.', hint: 'Es geht um die Mathematik: Welche zwei Winkel haben denselben Sinuswert?' },
+          { t: 'Weil der Taschenrechner bei sin⁻¹ zwei verschiedene Werte anzeigt.', hint: 'Der Taschenrechner zeigt nur einen Wert. Den zweiten musst du selbst finden.' }
         ],
         hints: ['Vergleiche sin 53,5° und sin 126,5°.'],
         done: 'sin x = sin(180° − x), und beide Winkel passen in die Winkelsumme.' }
     ]
   }
 ];
-const WORD = ROOMS.map(r => r.letter).join('');
+
+/* Meisterfrage an der Ausgangstür: ohne Teilschritte, mit Tipps */
+const DOOR = {
+  title: 'Die Meisterfrage',
+  story: 'Am Ausgang des Archivs hängt ein letzter Prüfauftrag. Erst wenn er gelöst ist, entriegelt sich die Tür.',
+  given: 'Ein dreieckiges Blumenbeet: Zwei Seiten von 7 m und 11 m schließen einen Winkel von 48° ein. Wie groß ist der Winkel, der der 11-m-Seite gegenüberliegt?',
+  sketch: null,
+  steps: [
+    { type: 'number', tag: 'Planen', q: 'Plane selbst und berechne den Winkel gegenüber der 11-m-Seite auf eine Nachkommastelle.', answers: [92.52], tol: 0.2, unit: '°', label: 'Winkel =',
+      specials: [{ v: 87.48, tol: 0.2, hint: 'Vorsicht, Falle: sin⁻¹ liefert nur den spitzen Winkel. Die 11-m-Seite ist die längste Seite, ihr Gegenwinkel kann stumpf sein. Prüfe mit dem Kosinussatz oder über den kleinsten Winkel und die Winkelsumme.' },
+        { v: 8.18, tol: 0.05, hint: 'Das ist die dritte Seite, ein guter Zwischenschritt. Gesucht ist aber ein Winkel.' },
+        { v: 66.95, tol: 0.3, hint: 'Das ist das Quadrat der dritten Seite.' },
+        { v: 39.48, tol: 0.2, hint: 'Das ist der Winkel gegenüber der 7-m-Seite. Gesucht ist der Winkel gegenüber der 11-m-Seite.' }],
+      hints: ['Welcher Fall liegt vor? Was fehlt dir noch für den Sinussatz?', 'Berechne zuerst mit dem Kosinussatz die dritte Seite (≈ 8,18 m).', 'Den Winkel gegenüber der längsten Seite bestimmst du sicher mit dem Kosinussatz (nach dem Winkel umgestellt). Mit dem Sinussatz musst du prüfen, ob er stumpf ist.'],
+      done: 'Winkel ≈ 92,5°, stumpf, weil er der längsten Seite gegenüberliegt.' }
+  ]
+};
+
+/* Sternchen-Akten: freiwillig, nach dem Ausgang, ohne Buchstaben */
+const BONUS = [
+  {
+    title: 'Die Drohne mit dem Kosinussatz', teaser: 'Dieselbe Drohne, ein anderer Weg: eine quadratische Gleichung liefert beide Lagen auf einmal.',
+    story: 'Eine Kollegin behauptet, sie brauche für die verlorene Drohne gar keinen Sinussatz. Stimmt das?',
+    given: 'AB = 150 m, Abstand A–Drohne = 120 m, Winkel bei B = 40°. Gesucht: x = Abstand B–Drohne.',
+    sketch: null,
+    steps: [
+      { type: 'choice', tag: 'Ordnen', q: 'Setze den Kosinussatz mit dem Winkel bei B an. Welche Gleichung stimmt?',
+        options: [
+          { t: '120² = 150² + x² − 2 · 150 · x · cos 40°', ok: true },
+          { t: 'x² = 150² + 120² − 2 · 150 · 120 · cos 40°', hint: 'Der 40°-Winkel liegt nicht zwischen 150 m und 120 m, sondern zwischen AB und der Strecke B–Drohne.' },
+          { t: '150² = 120² + x² − 2 · 120 · x · cos 40°', hint: 'Links steht die Seite, die dem Winkel gegenüberliegt. Welche Seite liegt dem Winkel bei B gegenüber?' }
+        ],
+        hints: ['Im Kosinussatz steht links die Seite gegenüber dem verwendeten Winkel, rechts die beiden Seiten, die den Winkel einschließen.'],
+        done: '120² = 150² + x² − 2 · 150 · x · cos 40°' },
+      { type: 'number', tag: 'Rechnen', q: 'Bringe die Gleichung in die Form x² − p · x + q = 0. Berechne p = 2 · 150 · cos 40° auf zwei Nachkommastellen.', answers: [229.81], tol: 0.05, unit: '', label: 'p =',
+        specials: [{ v: -200.15, tol: 0.5, hint: RAD }, { v: 200.15, tol: 0.5, hint: RAD }],
+        hints: ['p ist der Faktor vor x.', 'p = 2 · 150 · cos 40°.'],
+        done: 'p ≈ 229,81' },
+      { type: 'number', tag: 'Rechnen', q: 'Berechne q = 150² − 120².', answers: [8100], tol: 0.5, unit: '', label: 'q =',
+        hints: ['Bringe 120² auf die rechte Seite: 0 = x² − p · x + 150² − 120².'],
+        done: 'q = 8100' },
+      { type: 'multi', tag: 'Rechnen', q: 'Löse x² − 229,81 · x + 8100 = 0 mit der p-q-Formel. Beide Lösungen auf zwei Nachkommastellen.', answers: [186.35, 43.47], tol: 0.15, unit: 'm', labels: ['x₁ =', 'x₂ ='],
+        hints: ['x = p/2 ± √((p/2)² − q), hier mit p/2 ≈ 114,91.', 'x = 114,91 ± √(114,91² − 8100) ≈ 114,91 ± 71,44.'],
+        done: 'x₁ ≈ 186,35 m, x₂ ≈ 43,47 m' },
+      { type: 'choice', tag: 'Prüfen', q: 'Was bedeuten die zwei Lösungen der quadratischen Gleichung?',
+        options: [
+          { t: 'Es sind genau die zwei möglichen Lagen der Drohne aus dem sSW-Fall.', ok: true },
+          { t: 'Eine der beiden Lösungen ist immer falsch und muss gestrichen werden.', hint: 'Beide sind positiv und passen als Streckenlänge. Erst die Sachsituation hat entschieden.' },
+          { t: 'Die Gleichung hat sich verrechnet, der Sinussatz ist hier genauer.', hint: 'Vergleiche mit deinen Ergebnissen aus Akte 8. Sie stimmen überein.' }
+        ],
+        hints: ['Vergleiche x₁ und x₂ mit BC₁ und BC₂ aus Akte 8.'],
+        done: 'Zwei positive Lösungen = zwei Dreiecke. Hätte die Gleichung keine Lösung, gäbe es kein Dreieck.' }
+    ]
+  },
+  {
+    title: 'Die Fläche des Grundstücks', teaser: 'Wie groß ist das Viereck-Grundstück aus Akte 7? Mit der Flächenformel A = ½ · b · c · sin α.',
+    story: 'Der Käufer des Viereck-Grundstücks will den Preis pro Quadratmeter wissen. Dafür braucht er die Fläche.',
+    given: 'AB = 60 m, BC = 45 m, ∠B = 110°, CD = 50 m, ∠D = 95°, dazu aus Akte 7: AC ≈ 86,44 m, AD ≈ 66,29 m.',
+    sketch: { draw: 'quad', hl: [0, 1, 2, 0],
+      labels: { AB: ['60 m', 'given'], BC: ['45 m', 'given'], CD: ['50 m', 'given'], DA: ['≈ 66,29 m', 'calc'], AC: ['≈ 86,44 m', 'calc'], B: ['110°', 'given'], D: ['95°', 'given'] } },
+    steps: [
+      { type: 'choice', tag: 'Ordnen', q: 'Für ein Dreieck mit zwei Seiten b, c und dem eingeschlossenen Winkel α gilt A = ½ · b · c · sin α. Warum?',
+        options: [
+          { t: 'Die Höhe auf c ist h = b · sin α, und A = ½ · c · h.', ok: true },
+          { t: 'Weil sin α selbst schon die Höhe des Dreiecks ist.', hint: 'sin α ist ein Verhältnis ohne Einheit. Die Höhe entsteht erst mit einer Seite: h = b · sin α.' },
+          { t: 'Weil der Kosinussatz das so für jede Fläche liefert.', hint: 'Zeichne die Höhe auf c ein. Im entstehenden rechtwinkligen Dreieck gilt sin α = h / b.' }
+        ],
+        hints: ['Zeichne die Höhe h auf die Seite c ein. Welches rechtwinklige Dreieck entsteht?'],
+        done: 'A = ½ · c · h mit h = b · sin α.' },
+      { type: 'number', tag: 'Rechnen', q: 'Berechne die Fläche des Dreiecks ABC auf eine Nachkommastelle.', answers: [1268.6], tol: 1, unit: 'm²', label: 'A(ABC) =',
+        specials: [{ v: 2537.17, tol: 1, hint: 'Hast du den Faktor ½ vergessen?' }],
+        hints: ['Im Dreieck ABC schließen AB und BC den Winkel bei B ein.', 'A = ½ · 60 · 45 · sin 110°.'],
+        done: 'A(ABC) ≈ 1268,6 m²' },
+      { type: 'number', tag: 'Rechnen', q: 'Berechne die Fläche des Dreiecks ACD auf eine Nachkommastelle.', answers: [1650.9], tol: 1.5, unit: 'm²', label: 'A(ACD) =',
+        specials: [{ v: 3301.8, tol: 2, hint: 'Hast du den Faktor ½ vergessen?' }],
+        hints: ['Im Dreieck ACD schließen CD und AD den Winkel bei D ein.', 'A = ½ · 50 · 66,29 · sin 95°.'],
+        done: 'A(ACD) ≈ 1650,9 m²' },
+      { type: 'number', tag: 'Rechnen', q: 'Wie groß ist das ganze Grundstück? Auf ganze Quadratmeter.', answers: [2919.5], tol: 2.5, unit: 'm²', label: 'A =',
+        hints: ['Addiere die beiden Teilflächen.'],
+        done: 'Das Grundstück ist rund 2920 m² groß.' }
+    ]
+  }
+];
+
 const ASSESS = [
   'Ich erkenne, ob der Sinus- oder der Kosinussatz passt.',
   'Ich finde in einer Sachsituation den richtigen Innenwinkel.',
-  'Ich erkenne, wann es zwei Lösungen geben kann.'
+  'Ich erkenne, wann es zwei Lösungen geben kann.',
+  'Ich kann den Lösungsweg für eine zusammengesetzte Aufgabe selbst planen.'
 ];
 const SCALE = ['trifft nicht zu', 'trifft eher nicht zu', 'trifft eher zu', 'trifft voll zu'];
 
-/* ===== Spielstand ===== */
-const KEY = 'escape-sinus-kosinussatz-teil2-v1';
+/* ===================================================================
+   SPIEL-ENGINE (für Teil 1 und Teil 2 identisch)
+   Hier muss für neue Aufgaben nichts geändert werden.
+   =================================================================== */
 const N = ROOMS.length;
+const B = BONUS.length;
+const TOTAL = N + 1 + B;            // Akten, Ausgangstür (Index N), Sternchen-Akten
+const WORD = ROOMS.map(r => r.letter).join('');
+const TAGS = ['Ordnen', 'Entscheiden', 'Rechnen', 'Prüfen', 'Modellieren', 'Planen'];
+const U = CONFIG.unit, UP = CONFIG.unitPl;
+
+/* ===== Spielstand ===== */
 function fresh() {
-  return { started: false, room: 0, step: 0, roomDone: false, stageSeen: {}, lvl: {}, alt: {},
-    fails: Array(N).fill(0), tips: Array(N).fill(0), start: null, end: null, assess: {} };
+  return { started: false, name: '', room: 0, step: 0, roomDone: false, stageSeen: {}, lvl: {}, alt: {}, sf: {}, gate: {}, ord: {},
+    scaf: {}, direct: {}, earned: {}, doorQ: false, bonusDone: {}, teacher: false,
+    fails: Array(TOTAL).fill(0), tips: Array(TOTAL).fill(0), tag: {}, start: null, end: null, assess: {} };
 }
 let S = fresh();
 try {
-  const raw = localStorage.getItem(KEY);
+  const raw = localStorage.getItem(CONFIG.key);
   if (raw) {
     const o = JSON.parse(raw);
-    if (o && typeof o.room === 'number' && Array.isArray(o.fails)) S = Object.assign(fresh(), o);
+    if (o && typeof o.room === 'number' && Array.isArray(o.fails) && o.fails.length === TOTAL) S = Object.assign(fresh(), o);
   }
 } catch (e) { /* ohne Speicher weiterspielen */ }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignorieren */ } }
+function save() { try { localStorage.setItem(CONFIG.key, JSON.stringify(S)); } catch (e) { /* ignorieren */ } }
+/* Gespeicherter Spielstand auf einem geteilten Gerät: erst fragen, ob weitergespielt werden soll */
+let askResume = S.started;
 
 let TEACHER = false;
 try { TEACHER = new URLSearchParams(location.search).get('lehrkraft') === '1'; } catch (e) { /* ohne URL-Parameter */ }
@@ -664,13 +821,19 @@ try { TEACHER = new URLSearchParams(location.search).get('lehrkraft') === '1'; }
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function parseNum(s) {
-  s = String(s).trim().replace(/\s+/g, '').replace(/(cm|km|m|°|grad)$/i, '').replace(',', '.');
-  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
-  return parseFloat(s);
+  s = String(s).trim().replace(/\s+/g, '').replace(/(cm|km|m²|m|°|grad)$/i, '').replace(',', '.');
+  if (!/^[-+−]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  return parseFloat(s.replace('−', '-'));
 }
 const near = (x, v, t) => Math.abs(x - v) <= t + 1e-9;
+const getRoom = i => i < N ? ROOMS[i] : (i === N ? DOOR : BONUS[i - N - 1]);
+const isBonus = i => i > N;
+function announce(t) { const a = $('#announce'); if (a) { a.textContent = ''; setTimeout(() => { a.textContent = t; }, 30); } }
+function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function addTag(tag, kind) { const t = S.tag[tag] || (S.tag[tag] = { f: 0, t: 0 }); t[kind]++; }
 
 /* ===== Skizzen ===== */
+const D2R = Math.PI / 180;
 const W = 360, H = 250;
 function fitter(pts, pad) {
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -703,31 +866,39 @@ function angleLabel(V, P1, P2, deg, txt, cls, rmax) {
   const r = Math.min(rmax || 90, Math.max(38, half / Math.sin(deg * D2R / 2) + 8));
   return text(at(V, bis, r), txt, cls);
 }
-/* Beschriftung einer Strecke, vom Mittelpunkt C der Figur weg nach außen versetzt */
 function sideLabel(p, q, cen, txt, cls) {
   if (!txt) return '';
   const M = mid(p, q);
   const n = unit(sub(M, cen));
   return text(at(M, n, 12 + Math.abs(n[0]) * (txt.length * 4) + Math.abs(n[1]) * 6), txt, cls);
 }
+const SIDES = { a: [1, 2], b: [0, 2], c: [0, 1] };
+const sideName = (sk, k) => { const nm = sk.names || ['A', 'B', 'C']; const [i, j] = SIDES[k]; return `Seite ${k} (${nm[i]}${nm[j]})`; };
 
 /* Allgemeines Dreieck mit Ecken A (links), B (rechts), C (oben) */
-function drawTri(sk, L, pickMode, wrongSide) {
+function drawTri(sk, L, o) {
   const a1 = sk.A * D2R, b1 = sk.B * D2R, g = Math.PI - a1 - b1;
   const bl = Math.sin(b1) / Math.sin(g);
   const raw = [[0, 0], [1, 0], [bl * Math.cos(a1), bl * Math.sin(a1)]];
-  const extra = sk.goal ? [[-0.35, -0.22], [1.35, 0]] : (sk.island ? [[raw[2][0], raw[2][1] * 1.12]] : []);
+  let extra = [];
+  if (sk.goal) extra = [[-0.35, -0.22], [1.35, 0]];
+  else if (sk.island) extra = [[raw[2][0], raw[2][1] * 1.12]];
+  else if (sk.river) extra = [[raw[2][0], raw[2][1] * 1.08], [raw[2][0], -0.06]];
   const map = fitter(raw.concat(extra), 44);
   const P = raw.map(map);
   const names = sk.names || ['A', 'B', 'C'];
   const cen = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
-  const seg = { a: [1, 2], b: [0, 2], c: [0, 1] };
   let out = '';
   if (sk.sea) {
     out += `<rect class="water" x="0" y="0" width="${W}" height="${f1(Math.max(P[0][1], P[1][1]) - 6)}" opacity=".55"/>`;
-    out += `<text class="t-plain" x="8" y="18">Bergsee</text>`;
+    out += `<text class="t-plain" x="8" y="18">${esc(sk.sea)}</text>`;
   }
   if (sk.island) out += `<ellipse class="island" cx="${f1(P[2][0])}" cy="${f1(P[2][1] - 4)}" rx="30" ry="14"/>`;
+  if (sk.river) {
+    const top = map([0, raw[2][1]])[1], bot = P[0][1];
+    out += `<rect class="water" x="0" y="${f1(top)}" width="${W}" height="${f1(bot - top)}" opacity=".7"/>`;
+    out += `<text class="t-plain" x="8" y="${f1((top + bot) / 2)}" dominant-baseline="middle">Fluss</text>`;
+  }
   if (sk.goal) {
     out += `<rect class="grass" x="0" y="0" width="${W}" height="${f1(P[0][1])}"/>`;
     out += line(map([-0.35, 0]), map([1.35, 0]), 's-plain');
@@ -736,16 +907,23 @@ function drawTri(sk, L, pickMode, wrongSide) {
     out += `<circle class="post" cx="${f1(P[0][0])}" cy="${f1(P[0][1])}" r="4"/><circle class="post" cx="${f1(P[1][0])}" cy="${f1(P[1][1])}" r="4"/>`;
     out += `<circle cx="${f1(P[2][0])}" cy="${f1(P[2][1])}" r="6" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.5"/>`;
   }
+  if (sk.height) {
+    const F = map([raw[2][0], 0]);
+    const [ht, hs] = L('h');
+    out += `<line class="s-${hs === 'plain' ? 'ask' : hs}" x1="${f1(P[2][0])}" y1="${f1(P[2][1])}" x2="${f1(F[0])}" y2="${f1(F[1])}" stroke-width="2"/>`;
+    out += `<path class="arc-plain" d="M${f1(F[0] + 10)} ${f1(F[1])} V${f1(F[1] - 10)} H${f1(F[0])}"/>`;
+    out += text([F[0] - 6, P[2][1] + 0.72 * (F[1] - P[2][1])], ht || 'h', 't-' + (hs === 'plain' ? 'ask' : hs), 'end');
+  }
   for (const k of ['a', 'b', 'c']) {
-    const [i, j] = seg[k];
+    const [i, j] = SIDES[k];
     const st = L(k)[1];
     const ln = line(P[i], P[j], 'vis s-' + st);
-    if (pickMode) {
-      out += `<g class="pickable${wrongSide === k ? ' wrong' : ''}" data-side="${k}" tabindex="0" role="button" aria-label="Seite ${esc(names[i])}${esc(names[j])}">${ln}${line(P[i], P[j], '', ' stroke="transparent" stroke-width="24"')}</g>`;
+    if (o.pick) {
+      out += `<g class="pickable${o.wrongSide === k ? ' wrong' : ''}" data-side="${k}" tabindex="0" role="button" aria-label="${esc(sideName(sk, k))}">${ln}${line(P[i], P[j], '', ' stroke="transparent" stroke-width="24"')}</g>`;
     } else out += ln;
   }
   for (const k of ['a', 'b', 'c']) {
-    const [i, j] = seg[k];
+    const [i, j] = SIDES[k];
     const [txt, st] = L(k);
     out += sideLabel(P[i], P[j], cen, txt, 't-' + st);
   }
@@ -762,12 +940,11 @@ function drawTri(sk, L, pickMode, wrongSide) {
   return out;
 }
 
-/* Raum 6: Kurswechsel mit Verlängerung und Außenwinkel */
+/* Kurswechsel mit Verlängerung und Außenwinkel */
 function drawCourse(sk, L) {
-  const Hh = [0, 0], B = [14, 0], P = [14 + 9 * Math.cos(-35 * D2R), 9 * Math.sin(-35 * D2R)], E = [20, 0];
-  const map = fitter([Hh, B, P, E, [0, 1.6], [0, -6.4]], 36);
-  const h = map(Hh), b = map(B), p = map(P), e = map(E);
-  const cen = [(h[0] + b[0] + p[0]) / 3, (h[1] + b[1] + p[1]) / 3];
+  const Hh = [0, 0], Bb = [14, 0], P = [14 + 9 * Math.cos(-35 * D2R), 9 * Math.sin(-35 * D2R)], E = [19, 0];
+  const map = fitter([Hh, Bb, P, E, [0, 1.4], [0, -6]], 30);
+  const h = map(Hh), b = map(Bb), p = map(P), e = map(E);
   let out = `<rect class="water" x="0" y="0" width="${W}" height="${H}" opacity=".45"/>`;
   out += line(b, e, 's-faint');
   out += text([e[0] - 2, e[1] - 12], 'alter Kurs', 't-plain', 'end');
@@ -777,13 +954,12 @@ function drawCourse(sk, L) {
   out += text([mid(h, b)[0], h[1] - 14], L('HB')[0], 't-' + L('HB')[1]);
   out += text([mid(b, p)[0] + 30, mid(b, p)[1] - 4], L('BP')[0], 't-' + L('BP')[1], 'start');
   out += text([mid(h, p)[0] - 8, mid(h, p)[1] + 22], thp, 't-' + shp);
-  // Außenwinkel 35° zwischen Verlängerung und neuem Kurs
   out += arcAt(b, e, p, 34, 'arc-' + L('ext')[1]);
   out += angleLabel(b, e, p, 35, L('ext')[0], 't-' + L('ext')[1], 54);
-  // Innenwinkel bei B
-  out += arcAt(b, h, p, 16, 'arc-' + L('B')[1]);
-  out += text([b[0] - 14, b[1] - 18], L('B')[0], 't-' + L('B')[1]);
-  // Winkel bei H
+  if (L('B')[0]) {
+    out += arcAt(b, h, p, 16, 'arc-' + L('B')[1]);
+    out += text([b[0] - 14, b[1] - 18], L('B')[0], 't-' + L('B')[1]);
+  }
   out += arcAt(h, b, p, 46, 'arc-' + L('H')[1]);
   const hb = unit([unit(sub(b, h))[0] + unit(sub(p, h))[0], unit(sub(b, h))[1] + unit(sub(p, h))[1]]);
   out += text(at(h, hb, 72), L('H')[0], 't-' + L('H')[1]);
@@ -794,21 +970,21 @@ function drawCourse(sk, L) {
   return out;
 }
 
-/* Raum 7: Viereck ABCD mit Diagonale AC */
-function drawQuad(sk, L, stepIdx) {
-  const A = [0, 0], B = [60, 0];
+/* Viereck ABCD mit Diagonale AC. sk.hl: pro Schritt 1 (ABC hervorheben), 2 (ACD) oder 0 */
+function drawQuad(sk, L, o) {
+  const A = [0, 0], Bq = [60, 0];
   const C = [60 + 45 * Math.cos(70 * D2R), 45 * Math.sin(70 * D2R)];
   const dirAC = Math.atan2(C[1], C[0]), cad = Math.asin(50 * Math.sin(95 * D2R) / Math.hypot(C[0], C[1]));
   const ad = Math.hypot(C[0], C[1]) * Math.sin((85 * D2R) - cad) / Math.sin(95 * D2R);
   const D = [ad * Math.cos(dirAC + cad), ad * Math.sin(dirAC + cad)];
-  const map = fitter([A, B, C, D], 40);
-  const a = map(A), b = map(B), c = map(C), d = map(D);
+  const map = fitter([A, Bq, C, D], 40);
+  const a = map(A), b = map(Bq), c = map(C), d = map(D);
   const cen = [(a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4];
   const pts = ps => ps.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ');
   let out = '';
-  const done = S.roomDone && S.room === 6;
-  if (!done && stepIdx <= 2) out += `<polygon class="hl1" points="${pts([a, b, c])}"/>`;
-  if (!done && stepIdx >= 3) out += `<polygon class="hl2" points="${pts([a, c, d])}"/>`;
+  const hl = (o.done || o.direct) ? 0 : ((sk.hl || [])[o.stepIdx] || 0);
+  if (hl === 1) out += `<polygon class="hl1" points="${pts([a, b, c])}"/>`;
+  if (hl === 2) out += `<polygon class="hl2" points="${pts([a, c, d])}"/>`;
   const [tac, sac] = L('AC');
   out += line(a, c, sac === 'plain' ? 's-faint' : 's-' + sac);
   out += line(a, b, 's-given') + line(b, c, 's-given') + line(c, d, 's-given') + line(d, a, 's-' + L('DA')[1]);
@@ -823,19 +999,18 @@ function drawQuad(sk, L, stepIdx) {
   return out;
 }
 
-/* Raum 8: Peilstrahl von B, Kreis um A mit 120 m, zwei mögliche Drohnenpositionen */
-function drawDrone(sk, L, stepIdx) {
-  const A = [0, 0], B = [150, 0], dir = [Math.cos(140 * D2R), Math.sin(140 * D2R)];
-  const C1 = at(B, dir, 186.35), C2 = at(B, dir, 43.47), R = at(B, dir, 225);
+/* Peilstrahl von B, Kreis um A, zwei mögliche Positionen (sSW-Fall im Sachkontext) */
+function drawDrone(sk, L, o) {
+  const A = [0, 0], Bd = [150, 0], dir = [Math.cos(140 * D2R), Math.sin(140 * D2R)];
+  const C1 = at(Bd, dir, 186.35), C2 = at(Bd, dir, 43.47), R = at(Bd, dir, 225);
   const arcPts = [];
   for (let t = 2; t <= 100; t += 2) arcPts.push([120 * Math.cos(t * D2R), 120 * Math.sin(t * D2R)]);
-  const map = fitter([A, B, R, [-20, 0]].concat(arcPts), 34);
-  const a = map(A), b = map(B), c1 = map(C1), c2 = map(C2), r = map(R);
-  const revealIdx = ROOMS[7].steps.findIndex(s => s.reveal);
-  const done = S.roomDone && S.room === 7;
-  const revealed = done || stepIdx > revealIdx;
-  const decided = done || stepIdx > revealIdx + 1;
-  const anim = !done && stepIdx === revealIdx + 1;
+  const map = fitter([A, Bd, R, [-20, 0]].concat(arcPts), 34);
+  const a = map(A), b = map(Bd), c1 = map(C1), c2 = map(C2), r = map(R);
+  const revealIdx = o.room.steps.findIndex(s => s.reveal);
+  const revealed = o.done || o.stepIdx > revealIdx;
+  const decided = o.done || o.stepIdx > revealIdx + 1;
+  const anim = !o.done && o.stepIdx === revealIdx + 1;
   let out = '';
   out += line(b, r, 's-faint');
   out += line(a, b, 's-given') + text([mid(a, b)[0], a[1] + 18], L('AB')[0], 't-given');
@@ -862,10 +1037,49 @@ function drawDrone(sk, L, stepIdx) {
   return out;
 }
 
-const DRAW = { tri: drawTri, course: drawCourse, quad: drawQuad, drone: drawDrone };
+/* Mehrdeutiger Fall: Kreis um C schneidet die Gerade durch A zweimal (Teil 1, Raum 8) */
+function drawAmbig(sk, L, o) {
+  const revealIdx = o.room.steps.findIndex(s => s.reveal);
+  const revealed = o.done || o.stepIdx > revealIdx;
+  const A = [0, 0], C = [8 * Math.cos(40 * D2R), 8 * Math.sin(40 * D2R)];
+  const dx = Math.sqrt(36 - C[1] * C[1]);
+  const B2 = [C[0] - dx, 0], B1 = [C[0] + dx, 0], R = [10.6, 0];
+  const arc = [];
+  for (let t = -138; t <= -42; t += 4) arc.push([C[0] + 6 * Math.cos(t * D2R), C[1] + 6 * Math.sin(t * D2R)]);
+  const map = fitter([A, C, R].concat(arc), 40);
+  const pA = map(A), pC = map(C), pR = map(R), p1 = map(B1), p2 = map(B2);
+  let out = '';
+  out += `<line class="s-plain" x1="${f1(pA[0])}" y1="${f1(pA[1])}" x2="${f1(pR[0])}" y2="${f1(pR[1])}"/>`;
+  out += `<line class="s-given" x1="${f1(pA[0])}" y1="${f1(pA[1])}" x2="${f1(pC[0])}" y2="${f1(pC[1])}" stroke-linecap="round"/>`;
+  const m = [(pA[0] + pC[0]) / 2 - 16, (pA[1] + pC[1]) / 2 - 12];
+  out += `<text class="t-given" x="${f1(m[0])}" y="${f1(m[1])}" text-anchor="middle">b = 8 cm</text>`;
+  out += arcAt(pA, pR, pC, 22, 'arc-given');
+  out += `<text class="t-given" x="${f1(pA[0] + 28)}" y="${f1(pA[1] - 8)}">α = 40°</text>`;
+  out += `<text class="t-vert" x="${f1(pA[0] - 4)}" y="${f1(pA[1] + 20)}" text-anchor="middle">A</text>`;
+  out += `<text class="t-vert" x="${f1(pC[0])}" y="${f1(pC[1] - 14)}" text-anchor="middle">C</text>`;
+  if (!revealed) {
+    out += `<text class="t-ask" x="${f1(pC[0] + 14)}" y="${f1(pC[1] + 40)}">a = 6 cm</text>`;
+    out += `<text class="t-plain" x="${f1(pC[0] + 14)}" y="${f1(pC[1] + 60)}">Wo trifft a die Gerade?</text>`;
+    return out;
+  }
+  out += `<polyline class="s-faint" points="${arc.map(map).map(p => f1(p[0]) + ',' + f1(p[1])).join(' ')}"/>`;
+  out += `<line class="s-given" x1="${f1(pC[0])}" y1="${f1(pC[1])}" x2="${f1(p1[0])}" y2="${f1(p1[1])}" stroke-linecap="round"/>`;
+  out += `<line class="s-ask" x1="${f1(pC[0])}" y1="${f1(pC[1])}" x2="${f1(p2[0])}" y2="${f1(p2[1])}"/>`;
+  out += `<text class="t-given" x="${f1((pC[0] + p1[0]) / 2 + 14)}" y="${f1((pC[1] + p1[1]) / 2)}">a = 6 cm</text>`;
+  out += `<text class="t-ask" x="${f1((pC[0] + p2[0]) / 2 - 8)}" y="${f1((pC[1] + p2[1]) / 2)}" text-anchor="end">a</text>`;
+  out += `<text class="t-vert" x="${f1(p1[0])}" y="${f1(p1[1] + 22)}" text-anchor="middle">B₁</text>`;
+  out += `<text class="t-vert" x="${f1(p2[0])}" y="${f1(p2[1] + 22)}" text-anchor="middle">B₂</text>`;
+  out += arcAt(p1, pA, pC, 18, 'arc-ask');
+  out += arcAt(p2, pR, pC, 14, 'arc-ask');
+  out += `<text class="t-ask" x="${f1(p1[0] - 44)}" y="${f1(p1[1] - 12)}">β₁</text>`;
+  out += `<text class="t-ask" x="${f1(p2[0] + 18)}" y="${f1(p2[1] - 18)}">β₂</text>`;
+  return out;
+}
+
+const DRAW = { tri: drawTri, course: drawCourse, quad: drawQuad, drone: drawDrone, ambig: drawAmbig };
 
 function labelFn(R) {
-  const lab = Object.assign({}, R.sketch.labels);
+  const lab = Object.assign({}, R.sketch.labels || {});
   const progress = S.roomDone ? Infinity : S.step;
   (R.sketch.updates || []).forEach(u => { if (progress > u.after) lab[u.key] = [u.t, u.st || 'calc']; });
   return k => lab[k] || ['', 'plain'];
@@ -874,33 +1088,57 @@ function sketchHTML(R, step, wrongSide) {
   if (!R.sketch) return '';
   const L = labelFn(R);
   const pick = !S.roomDone && step && step.type === 'pick';
-  const body = R.sketch.draw === 'tri' ? drawTri(R.sketch, L, pick, wrongSide) : DRAW[R.sketch.draw](R.sketch, L, S.roomDone ? Infinity : S.step);
-  return `<figure class="sketch"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Skizze zur Akte">${body}</svg>
-    <figcaption><span class="key"><i></i>gegeben</span><span class="key"><i class="ask"></i>gesucht</span><span class="key"><i class="calc"></i>berechnet</span><span>nicht maßstäblich</span></figcaption></figure>`;
+  const body = DRAW[R.sketch.draw](R.sketch, L, { pick, wrongSide, stepIdx: S.roomDone ? Infinity : S.step, done: S.roomDone, room: R, direct: directActive() });
+  return `<figure class="sketch" id="sketch"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Skizze. ${esc(R.given)}">${body}</svg>
+    <figcaption><span class="key"><i></i>gegeben</span><span class="key"><i class="ask"></i>gesucht</span><span class="key"><i class="calc"></i>berechnet</span><span>nicht maßstäblich</span><button type="button" class="zoom-btn" data-act="zoom">Vergrößern</button></figcaption></figure>`;
 }
+function toggleZoom(force) {
+  const f = $('#sketch'); if (!f) return;
+  const on = force === undefined ? !f.classList.contains('zoom') : force;
+  f.classList.toggle('zoom', on);
+  const b = f.querySelector('[data-act="zoom"]'); if (b) { b.textContent = on ? 'Schließen' : 'Vergrößern'; if (on) b.focus(); }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleZoom(false); });
 
 /* ===== Schritte rendern ===== */
+const stepKey = () => S.room + '-' + (directActive() ? 'd' : S.step);
 const TIP = '<button class="btn ghost tip" data-act="tip" type="button">Ich brauche einen Tipp</button>';
-function stepHTML(step, idx) {
-  const id = `s${S.room}-${idx}`;
-  let inner = `<span class="tag t-${step.tag}">${step.tag}</span>`;
+const SKETCHBTN = R => R.sketch ? '<button class="btn ghost sketch-btn" data-act="zoom" type="button">Skizze ansehen</button>' : '';
+function directActive() { const R = getRoom(S.room); return !!(R && R.direct && S.step === 0 && !S.roomDone && !S.scaf[S.room] && !S.direct[S.room]); }
+function currentStep(R) { return directActive() ? Object.assign({ tag: 'Planen', isDirect: true }, R.direct) : R.steps[S.step]; }
+
+function numFields(step, id) {
+  const labels = step.type === 'multi' ? step.labels : [step.label];
+  return `<p class="q">${esc(step.q)}</p><div class="num-row">` +
+    labels.map((l, i) => `<div class="num-field"><label for="${id}-n${i}">${esc(l)}</label><input id="${id}-n${i}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="unit">${esc(step.unit)}</span></div>`).join('') + '</div>';
+}
+function gateHTML() {
+  return `<div class="gate"><p class="q">Kurze Kontrolle, bevor du neu wählst: Ist in dem Dreieck, in dem du rechnest, ein vollständiges Paar aus Seite und Gegenwinkel bekannt?</p><div class="actions"><button class="btn ghost" data-gate="1" type="button">Ja</button><button class="btn ghost" data-gate="0" type="button">Nein</button></div></div>`;
+}
+function stepHTML(step, R) {
+  const k = stepKey();
+  const id = 's' + k;
+  let inner = `<span class="tag t-${step.tag}">${step.isDirect ? 'Planen und rechnen' : step.tag}</span>`;
+  const sk = SKETCHBTN(R);
   if (step.type === 'pick') {
-    inner += `<p class="q">${esc(step.q)}</p><div class="actions">${TIP}</div>`;
+    const alt = ['a', 'b', 'c'].map(s => `<button class="btn ghost" data-side="${s}" type="button">${esc(sideName(R.sketch, s))}</button>`).join('');
+    inner += `<p class="q">${esc(step.q)}</p><div class="actions pickalt"><span>oder hier wählen:</span>${alt}</div><div class="actions">${TIP}</div>`;
   } else if (step.type === 'choice') {
+    let ord = S.ord[k];
+    if (!ord || ord.length !== step.options.length) { ord = step.fixed ? [...step.options.keys()] : shuffled(step.options.length); S.ord[k] = ord; save(); }
     inner += `<fieldset><legend>${esc(step.q)}</legend>` +
-      step.options.map((o, i) => `<label class="opt"><input type="radio" name="${id}" id="${id}-o${i}" value="${i}"><span>${esc(o.t)}</span></label>`).join('') +
-      `</fieldset><div class="actions"><button class="btn" data-act="check" type="button">Prüfen</button>${TIP}</div>`;
+      ord.map(i => `<label class="opt"><input type="radio" name="${id}" value="${i}"><span>${esc(step.options[i].t)}</span></label>`).join('') +
+      `</fieldset><div class="actions"><button class="btn" data-act="check" type="button">Prüfen</button>${sk}${TIP}</div>`;
   } else if (step.type === 'decide') {
+    const gated = (S.sf[k] || 0) >= 2 && !S.gate[k];
     inner += `<fieldset><legend>${esc(step.q2 || 'Mit welchem Verfahren geht es weiter?')}</legend>` +
-      METHODS.map((o, i) => `<label class="opt"><input type="radio" name="${id}-m" id="${id}-m${i}" value="${o.k}"><span>${esc(o.t)}</span></label>`).join('') +
+      METHODS.map(o => `<label class="opt"><input type="radio" name="${id}-m" value="${o.k}"><span>${esc(o.t)}</span></label>`).join('') +
       `</fieldset><fieldset><legend>Warum passt dieses Verfahren?</legend>` +
-      REASONS.map((o, i) => `<label class="opt"><input type="radio" name="${id}-r" id="${id}-r${i}" value="${o.k}"><span>${esc(o.t)}</span></label>`).join('') +
-      `</fieldset><div class="actions"><button class="btn" data-act="check" type="button">Prüfen</button>${TIP}</div>`;
+      REASONS.map(o => `<label class="opt"><input type="radio" name="${id}-r" value="${o.k}"><span>${esc(o.t)}</span></label>`).join('') +
+      `</fieldset><div class="gatebox">${gated ? gateHTML() : ''}</div><div class="actions"><button class="btn" data-act="check" type="button"${gated ? ' disabled' : ''}>Prüfen</button>${sk}${TIP}</div>`;
   } else if (step.type === 'number' || step.type === 'multi') {
-    const labels = step.type === 'multi' ? step.labels : [step.label];
-    inner += `<p class="q">${esc(step.q)}</p><div class="num-row">` +
-      labels.map((l, i) => `<div class="num-field"><label for="${id}-n${i}">${esc(l)}</label><input id="${id}-n${i}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="unit">${esc(step.unit)}</span></div>`).join('') +
-      `</div><div class="actions"><button class="btn" data-act="check" type="button">Prüfen</button>${TIP}</div>`;
+    inner += numFields(step, id) + `<div class="actions"><button class="btn" data-act="check" type="button">Prüfen</button>${sk}` +
+      (step.isDirect ? '<button class="btn ghost" data-act="scaffold" type="button">Ich brauche eine Struktur</button>' : TIP) + '</div>';
   } else if (step.type === 'sort') {
     inner += `<p class="q">${esc(step.q)}</p><div class="pool" data-zone="" aria-label="Noch nicht zugeordnet"></div><div class="zones">` +
       step.zones.map(z => `<div class="zone" data-zone="${z.k}" role="button" tabindex="0" aria-label="Fach ${esc(z.t)}"><span class="zt">${esc(z.t)}</span><div class="zone-list"></div></div>`).join('') +
@@ -913,29 +1151,54 @@ function stepHTML(step, idx) {
 function renderLocks() {
   const pad = '<svg viewBox="0 0 18 20" aria-hidden="true"><path d="M4 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2" y="9" width="14" height="10" rx="2" fill="currentColor"/></svg>';
   $('#locks').innerHTML = ROOMS.map((r, i) => {
-    const open = i < S.room || (i === S.room && S.roomDone);
+    const open = !!S.earned[i];
     const cur = S.started && i === S.room && !S.roomDone;
-    return `<li class="lock${open ? ' open' : ''}${cur ? ' current' : ''}" data-stage="${r.stage}"><span class="num"><span class="lbl">Akte </span>${i + 1}</span><span class="face">${open ? r.letter : pad}</span><span class="sr">${STAGES[r.stage].name}, ${open ? 'geöffnet, Buchstabe ' + r.letter : (cur ? 'aktuelle Akte' : 'verschlossen')}</span></li>`;
+    return `<li class="lock${open ? ' open' : ''}${cur ? ' current' : ''}" data-stage="${r.stage}"><span class="num"><span class="lbl">${U} </span>${i + 1}</span><span class="face">${open ? r.letter : pad}</span><span class="sr">${STAGES[r.stage].name}, ${open ? 'geöffnet, Buchstabe ' + r.letter : (cur ? 'aktuell' : 'verschlossen')}</span></li>`;
   }).join('');
   const curStage = S.room < N ? ROOMS[S.room].stage : 0;
   $('#stagekey').innerHTML = [1, 2, 3].map(k => `<span class="${S.started && k === curStage ? 'cur' : ''}"><i style="background:var(--st${k})"></i>${STAGES[k].name}: ${STAGES[k].title}</span>`).join('');
 }
 
-function renderRoom(focus) {
-  const R = ROOMS[S.room];
-  const step = R.steps[S.step];
+function eyebrow(R) {
+  if (S.room < N) return `${U} ${S.room + 1} von ${N}<span class="stg stg${R.stage}">${STAGES[R.stage].name} · ${STAGES[R.stage].title}</span>`;
+  if (S.room === N) return 'Ausgang · Meisterfrage ohne Teilschritte';
+  return `Sternchen-${U} ${S.room - N} von ${B} · freiwillig`;
+}
+function doneList(R) {
   let list = '';
-  for (let i = 0; i < Math.min(S.step, R.steps.length); i++) {
+  let from = 0;
+  if (R.direct && S.direct[S.room]) {
+    list += `<li class="step done"><span class="check" aria-hidden="true">✓</span><span class="tag t-Planen">Ohne Teilschritte</span><span>${esc(R.direct.done)}</span></li>`;
+    from = R.direct.skipTo;
+  }
+  for (let i = from; i < Math.min(S.step, R.steps.length); i++) {
     const st = R.steps[i];
     const doneTxt = S.alt[S.room + '-' + i] && st.alsoDone ? st.alsoDone : st.done;
     list += `<li class="step done"><span class="check" aria-hidden="true">✓</span><span class="tag t-${st.tag}">${st.tag}</span><span>${esc(doneTxt)}</span></li>`;
   }
-  if (!S.roomDone) list += stepHTML(step, S.step);
-  const last = S.room === N - 1;
-  const reveal = S.roomDone ? `<div class="reveal"><div class="letter" aria-hidden="true">${R.letter}</div>
-      <div style="display:grid;gap:8px;flex:1;min-width:200px"><p><strong>Das Zahlenschloss springt auf.</strong> Dein Buchstabe: ${R.letter}. Merk ihn dir gut.</p>
-      <div><button class="btn" data-act="next" type="button">${last ? 'Zum Ausgang' : 'Nächste Akte'}</button></div></div></div>` : '';
-  $('#main').innerHTML = `<div class="room-head"><div class="eyebrow">Akte ${S.room + 1} von ${N}<span class="stg stg${R.stage}">${STAGES[R.stage].name} · ${STAGES[R.stage].title}</span></div><h2>${esc(R.title)}</h2></div>
+  return list;
+}
+function renderRoom(focus) {
+  const R = getRoom(S.room);
+  const step = S.roomDone ? null : currentStep(R);
+  let list = doneList(R);
+  if (!S.roomDone) list += stepHTML(step, R);
+  let reveal = '';
+  if (S.roomDone) {
+    if (S.room < N) {
+      const last = S.room === N - 1;
+      reveal = `<div class="reveal"><div class="letter" aria-hidden="true">${R.letter}</div>
+      <div style="display:grid;gap:8px;flex:1;min-width:200px"><p><strong>Das Schloss springt auf.</strong> Dein Buchstabe: ${R.letter}. Merk ihn dir gut.</p>
+      <div><button class="btn" data-act="next" type="button">${last ? 'Zum Ausgang' : 'Weiter zu ' + U + ' ' + (S.room + 2)}</button></div></div></div>`;
+    } else if (S.room === N) {
+      reveal = `<div class="reveal"><div style="display:grid;gap:8px;flex:1;min-width:200px"><p><strong>Die Tür ist entriegelt.</strong> Jetzt fehlt nur noch das Lösungswort.</p>
+      <div><button class="btn" data-act="next" type="button">Zum Lösungswort</button></div></div></div>`;
+    } else {
+      reveal = `<div class="reveal"><div class="letter" aria-hidden="true">★</div><div style="display:grid;gap:8px;flex:1;min-width:200px"><p><strong>Sternchen-${U} geschafft!</strong></p>
+      <div><button class="btn" data-act="next" type="button">Zurück zur Übersicht</button></div></div></div>`;
+    }
+  }
+  $('#main').innerHTML = `<div class="room-head"><div class="eyebrow">${eyebrow(R)}</div><h2>${esc(R.title)}</h2></div>
     <p class="story">${esc(R.story)}</p><p class="given">${esc(R.given)}</p>
     <div class="room-body" style="${R.sketch ? '' : 'grid-template-columns:minmax(0,1fr)'}">${sketchHTML(R, step)}<div style="display:grid;gap:14px;min-width:0"><ol class="steps">${list}</ol>${reveal}</div></div>`;
   wireRoom(R, step);
@@ -943,7 +1206,7 @@ function renderRoom(focus) {
     let t;
     if (S.roomDone) t = $('[data-act="next"]');
     else if (step.type === 'pick') t = $('.pickable');
-    else t = $('#active-step input, #active-step .card, #active-step button');
+    else t = $('#active-step input, #active-step .card, #active-step button:not([disabled])');
     if (t) t.focus({ preventScroll: false });
   }
 }
@@ -956,11 +1219,12 @@ function feedback(kind, html) {
   fb.innerHTML = html;
 }
 const hintList = step => step.hints || DECIDE_HINTS;
-const stepKey = () => S.room + '-' + S.step;
-/* Fehlversuch: nächste Hinweisstufe; ein gezielter Hinweis zu einem typischen Fehlwert hat Vorrang. Ab Stufe 3 bleibt der letzte Hinweis sichtbar. */
+/* Fehlversuch: nächste Hinweisstufe; ein gezielter Hinweis zu einem typischen Fehlwert hat Vorrang. */
 function fail(step, special, prefix) {
   const k = stepKey(), list = hintList(step);
   S.fails[S.room]++;
+  S.sf[k] = (S.sf[k] || 0) + 1;
+  addTag(step.tag, 'f');
   S.lvl[k] = Math.min((S.lvl[k] || 0) + 1, list.length);
   save();
   const lvl = S.lvl[k];
@@ -969,22 +1233,26 @@ function fail(step, special, prefix) {
     html += `<b>Hinweis:</b> ${esc(special)}`;
     if (lvl >= 3 && list.length >= 3) html += `<span class="more"><b>Hinweis ${lvl} von ${list.length}:</b> ${esc(list[lvl - 1])}</span>`;
   } else html += `<b>Hinweis ${lvl} von ${list.length}:</b> ${esc(list[lvl - 1])}`;
+  if (step.isDirect && S.sf[k] >= 3) html += '<span class="more">Du kannst dir jederzeit die Teilschritte anzeigen lassen: „Ich brauche eine Struktur“.</span>';
   feedback('hint', html);
-  return S.fails[S.room];
 }
 /* Freiwilliger Tipp: öffnet die nächste Hinweisstufe und zählt als genutzter Tipp */
 function tip(step) {
   const k = stepKey(), list = hintList(step);
   const cur = S.lvl[k] || 0;
-  if (cur < list.length) { S.lvl[k] = cur + 1; S.tips[S.room]++; save(); }
+  if (cur < list.length) { S.lvl[k] = cur + 1; S.tips[S.room]++; addTag(step.tag, 't'); save(); }
   const lvl = S.lvl[k];
   feedback('hint', `<b>Hinweis ${lvl} von ${list.length}:</b> ${esc(list[lvl - 1])}` + (cur >= list.length ? '<span class="more">Mehr Hinweise gibt es für diesen Schritt nicht.</span>' : ''));
 }
-function solved(alt) {
-  if (alt) S.alt[stepKey()] = true;
-  const R = ROOMS[S.room];
-  S.step++;
-  if (S.step >= R.steps.length) S.roomDone = true;
+function solved(step, alt) {
+  const R = getRoom(S.room);
+  if (alt) S.alt[S.room + '-' + S.step] = true;
+  if (step.isDirect) { S.direct[S.room] = true; S.step = R.direct.skipTo; announce('Richtig. ' + R.direct.done); }
+  else { announce('Richtig. ' + (alt && step.alsoDone ? step.alsoDone : step.done)); S.step++; }
+  if (S.step >= R.steps.length) {
+    S.roomDone = true;
+    if (S.room < N) S.earned[S.room] = true;
+  }
   save();
   renderLocks();
   renderRoom(true);
@@ -993,52 +1261,83 @@ function solved(alt) {
 function wireRoom(R, step) {
   const nextBtn = $('[data-act="next"]');
   if (nextBtn) nextBtn.addEventListener('click', () => {
-    S.room++; S.step = 0; S.roomDone = false;
+    if (S.room < N) { S.room++; }
+    else if (S.room === N) { S.doorQ = true; }
+    else { S.bonusDone[S.room - N - 1] = true; S.room = N; }
+    S.step = 0; S.roomDone = false;
     save(); renderAll(true);
   });
+  document.querySelectorAll('[data-act="zoom"]').forEach(b => b.addEventListener('click', () => toggleZoom()));
   if (S.roomDone) return;
   const btn = $('#active-step [data-act="check"]');
   const tipBtn = $('#active-step [data-act="tip"]');
   if (tipBtn) tipBtn.addEventListener('click', () => tip(step));
+  const scafBtn = $('#active-step [data-act="scaffold"]');
+  if (scafBtn) scafBtn.addEventListener('click', () => {
+    S.scaf[S.room] = true; S.tips[S.room]++; addTag('Planen', 't'); save(); renderRoom(true);
+  });
 
   if (step.type === 'pick') {
+    const act = k => {
+      if (k === step.answer) { solved(step); return; }
+      document.querySelectorAll('.pickable').forEach(x => x.classList.toggle('wrong', x.dataset.side === k));
+      fail(step, null, `${sideName(R.sketch, k)} ist es nicht.`);
+    };
     document.querySelectorAll('.pickable').forEach(g => {
-      const act = () => {
-        const k = g.dataset.side;
-        if (k === step.answer) { solved(); return; }
-        document.querySelectorAll('.pickable').forEach(x => x.classList.toggle('wrong', x === g));
-        fail(step, null, `${g.getAttribute('aria-label')} ist es nicht.`);
-      };
-      g.addEventListener('click', act);
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+      g.addEventListener('click', () => act(g.dataset.side));
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(g.dataset.side); } });
     });
+    document.querySelectorAll('#active-step [data-side]').forEach(b => b.addEventListener('click', () => act(b.dataset.side)));
   }
 
   if (step.type === 'choice') btn.addEventListener('click', () => {
     const sel = $('#active-step input:checked');
     if (!sel) { feedback('info', 'Wähle zuerst eine Antwort aus.'); return; }
     const o = step.options[+sel.value];
-    if (o.ok) solved(); else fail(step, o.hint);
+    if (o.ok) solved(step); else fail(step, o.hint);
   });
 
-  if (step.type === 'decide') btn.addEventListener('click', () => {
-    const m = $('#active-step input[name$="-m"]:checked'), r = $('#active-step input[name$="-r"]:checked');
-    if (!m || !r) { feedback('info', 'Wähle ein Verfahren und eine Begründung aus.'); return; }
-    if (m.value === step.method && r.value === step.reason) { solved(); return; }
-    if ((step.also || []).some(([mm, rr]) => mm === m.value && rr === r.value)) { solved(true); return; }
-    const altMethod = (step.also || []).some(([mm]) => mm === m.value);
-    if (m.value !== step.method && !altMethod) fail(step, (step.mhints && step.mhints[m.value]) || null);
-    else fail(step, 'Das Verfahren passt. Passt deine Begründung wirklich zu den bekannten Größen?');
-  });
+  if (step.type === 'decide') {
+    const wireGate = () => document.querySelectorAll('#active-step [data-gate]').forEach(g => g.addEventListener('click', () => {
+      const k = stepKey();
+      const correct = (step.method === 'sin') === (g.dataset.gate === '1');
+      if (correct) {
+        S.gate[k] = true; save();
+        $('#active-step .gatebox').innerHTML = '';
+        btn.disabled = false;
+        feedback('ok', 'Richtig. Wähle jetzt Verfahren und Begründung passend dazu.');
+      } else fail(step, 'Prüfe jede bekannte Seite: Ist auch der Winkel in der Ecke bekannt, die diese Seite nicht berührt?');
+    }));
+    wireGate();
+    btn.addEventListener('click', () => {
+      const m = $('#active-step input[name$="-m"]:checked'), r = $('#active-step input[name$="-r"]:checked');
+      if (!m || !r) { feedback('info', 'Wähle ein Verfahren und eine Begründung aus.'); return; }
+      if (m.value === step.method && r.value === step.reason) { solved(step); return; }
+      if ((step.also || []).some(([mm, rr]) => mm === m.value && rr === r.value)) { solved(step, true); return; }
+      const altMethod = (step.also || []).some(([mm]) => mm === m.value);
+      if (m.value !== step.method && !altMethod) fail(step, (step.mhints && step.mhints[m.value]) || null);
+      else fail(step, 'Das Verfahren passt. Passt deine Begründung wirklich zu den bekannten Größen?');
+      const k = stepKey();
+      if (S.sf[k] >= 2 && !S.gate[k] && !$('#active-step .gate')) {
+        $('#active-step .gatebox').innerHTML = gateHTML();
+        btn.disabled = true;
+        wireGate();
+      }
+    });
+  }
 
   if (step.type === 'number' || step.type === 'multi') {
     const inputs = [...document.querySelectorAll('#active-step input')];
     inputs.forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') btn.click(); }));
     btn.addEventListener('click', () => {
-      const vals = inputs.map(i => parseNum(i.value));
-      if (vals.some(v => Number.isNaN(v))) { feedback('info', 'Gib in jedes Feld eine Zahl ein, zum Beispiel 12,5.'); return; }
+      const rawVals = inputs.map(i => i.value.trim());
+      const filled = rawVals.filter(v => v !== '');
+      const blankOk = step.type === 'multi' && step.allowBlank;
+      if ((!blankOk && filled.length < inputs.length) || filled.length === 0) { feedback('info', blankOk ? 'Gib mindestens einen Wert ein, zum Beispiel 12,5.' : 'Gib in jedes Feld eine Zahl ein, zum Beispiel 12,5.'); return; }
+      const vals = filled.map(parseNum);
+      if (vals.some(v => Number.isNaN(v))) { feedback('info', 'Das ist keine Zahl. Schreib zum Beispiel 12,5 oder 12.5.'); return; }
       if (step.type === 'number') {
-        if (near(vals[0], step.answers[0], step.tol)) { solved(); return; }
+        if (near(vals[0], step.answers[0], step.tol)) { solved(step); return; }
         const sp = (step.specials || []).find(s => near(vals[0], s.v, s.tol));
         fail(step, sp ? sp.hint : null);
       } else {
@@ -1046,8 +1345,9 @@ function wireRoom(R, step) {
         let hits = 0;
         const rest = [];
         vals.forEach(v => { const j = left.findIndex(a => near(v, a, step.tol)); if (j >= 0) { left.splice(j, 1); hits++; } else rest.push(v); });
-        if (hits === step.answers.length) { solved(); return; }
+        if (hits === step.answers.length && rest.length === 0) { solved(step); return; }
         const sp = (step.specials || []).find(s => rest.some(v => near(v, s.v, s.tol)));
+        if (!sp && rest.length === 0 && hits > 0 && step.missingHint) { fail(step, step.missingHint); return; }
         fail(step, sp ? sp.hint : null, hits === 1 ? 'Einer deiner Werte stimmt.' : '');
       }
     });
@@ -1063,7 +1363,6 @@ function wireRoom(R, step) {
       b.type = 'button'; b.className = 'card'; b.textContent = c.t; b.draggable = true;
       b.setAttribute('aria-pressed', 'false'); b.dataset.i = i;
       b.addEventListener('click', () => {
-        // Ist schon eine andere Karte gewählt und liegt diese Karte in einem Fach, kommt die gewählte Karte in dasselbe Fach.
         if (selected !== null && selected !== i && place[i]) { drop(place[i], selected); return; }
         selected = selected === i ? null : i;
         cardEls.forEach((x, j) => x.setAttribute('aria-pressed', String(j === selected)));
@@ -1071,11 +1370,9 @@ function wireRoom(R, step) {
         if (selected !== null) info.textContent = 'Jetzt ein Fach antippen.';
       });
       b.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', String(i)); });
-      pool.appendChild(b);
       return b;
     });
-    // Reihenfolge der Karten mischen, damit sie nicht in der Reihenfolge der Fächer liegen
-    [3, 0, 4, 1, 2].forEach(i => pool.appendChild(cardEls[i]));
+    shuffled(cardEls.length).forEach(i => pool.appendChild(cardEls[i]));
     const update = () => {
       cardEls.forEach((b, i) => {
         const z = place[i];
@@ -1087,7 +1384,7 @@ function wireRoom(R, step) {
       document.querySelectorAll('.zone').forEach(z => z.classList.remove('target'));
       const n = Object.keys(place).length;
       btn.disabled = n < step.cards.length;
-      info.textContent = n < step.cards.length ? `${step.cards.length - n} Auftrag/Aufträge noch nicht zugeordnet.` : 'Alle zugeordnet. Prüfe deine Zuordnung.';
+      info.textContent = n < step.cards.length ? `${step.cards.length - n} Karte(n) noch nicht zugeordnet.` : 'Alle zugeordnet. Prüfe deine Zuordnung.';
     };
     const drop = (zk, i) => { if (zk) place[i] = zk; else delete place[i]; cardEls[i].classList.remove('wrong'); update(); };
     document.querySelectorAll('#active-step [data-zone]').forEach(z => {
@@ -1103,46 +1400,61 @@ function wireRoom(R, step) {
     btn.addEventListener('click', () => {
       const wrong = step.cards.map((c, i) => !c.z.includes(place[i]));
       const w = wrong.filter(Boolean).length;
-      if (w === 0) { solved(); return; }
+      if (w === 0) { solved(step); return; }
       cardEls.forEach((b, i) => b.classList.toggle('wrong', wrong[i]));
-      fail(step, null, (w === 1 ? 'Ein Auftrag liegt noch im falschen Fach' : `${w} Aufträge liegen noch im falschen Fach`) + ' (gestrichelt markiert).');
+      fail(step, null, (w === 1 ? 'Eine Karte liegt noch im falschen Fach' : `${w} Karten liegen noch im falschen Fach`) + ' (gestrichelt markiert).');
     });
   }
 }
 
-/* ===== Start, Stufenkarten, Ausgang, Abschluss ===== */
+/* ===== Start, Weiterspielen, Stufenkarten, Ausgang, Abschluss ===== */
 function renderStart() {
   $('#main').innerHTML = `<div class="intro">
-    <div class="room-head"><div class="eyebrow">Teil 2 · Ein neuer Auftrag</div><h2>Das Archiv</h2></div>
-    <p>Aus dem alten Vermessungsamt bist du entkommen. Jetzt kommt die Amtsleiterin mit einem Auftrag: Im Archiv liegen acht unerledigte Vermessungsakten, jede mit einem Zahlenschloss gesichert.</p>
-    <p>Wer eine Akte richtig bearbeitet, erhält einen Buchstaben. Die acht Buchstaben ergeben eine alte Berufsbezeichnung, und die ist das Passwort für den Ausgang.</p>
-    <p>In jeder Akte gehst du so vor wie in Teil 1:</p>
-    <ul><li><strong>Ordnen:</strong> Was ist gegeben, was liegt sich gegenüber?</li><li><strong>Entscheiden:</strong> Sinussatz oder Kosinussatz, und warum?</li><li><strong>Rechnen:</strong> Ergebnis eingeben, Komma oder Punkt sind beide erlaubt.</li><li><strong>Prüfen:</strong> Ist das Ergebnis plausibel?</li></ul>
+    <div class="room-head"><div class="eyebrow">${esc(CONFIG.startEyebrow)}</div><h2>${esc(CONFIG.startTitle)}</h2></div>
+    ${CONFIG.startText.map(p => `<p>${esc(p)}</p>`).join('')}
+    <p>In jedem ${U} gehst du so vor:</p>
+    <ul><li><strong>Ordnen:</strong> Was ist gegeben, was liegt sich gegenüber?</li><li><strong>Entscheiden:</strong> Welches Verfahren passt, und warum?</li><li><strong>Rechnen:</strong> Ergebnis eingeben, Komma oder Punkt sind beide erlaubt.</li><li><strong>Prüfen:</strong> Ist das Ergebnis plausibel?</li></ul>
+    <p>In der letzten Stufe planst du den Lösungsweg zuerst selbst. Teilschritte kannst du dir dann auf Wunsch anzeigen lassen.</p>
     <p style="color:var(--muted)">Bei falschen Antworten bekommst du Hinweise, nie die Lösung. Die Formelkarte unten hilft dir jederzeit. Du brauchst einen Taschenrechner im Gradmaß (DEG).</p>
-    <div><button class="btn" id="go" type="button">Archiv betreten</button></div></div>`;
-  $('#go').addEventListener('click', () => { S.started = true; S.start = Date.now(); save(); renderAll(true); });
+    <div class="namefield"><label for="nm">Dein Kürzel (freiwillig):</label><input id="nm" maxlength="12" autocomplete="off" placeholder="z. B. AB"></div>
+    <div><button class="btn" id="go" type="button">${esc(CONFIG.startButton)}</button></div></div>`;
+  $('#go').addEventListener('click', () => { S.started = true; S.name = $('#nm').value.trim().slice(0, 12); S.start = Date.now(); save(); renderAll(true); });
+}
+function progressText() {
+  if (S.end) return 'Spiel beendet';
+  if (S.room < N) return `${U} ${S.room + 1} von ${N}`;
+  return S.room === N ? 'am Ausgang' : `Sternchen-${U}`;
+}
+function renderResume() {
+  $('#main').innerHTML = `<div class="intro">
+    <div class="room-head"><div class="eyebrow">Gespeicherter Spielstand</div><h2>Weiterspielen?</h2></div>
+    <p>Auf diesem Gerät ist ein Spielstand gespeichert: <strong>${esc(progressText())}</strong>${S.name ? `, Kürzel <strong>${esc(S.name)}</strong>` : ''}.</p>
+    <p>Ist das dein Spiel? Sonst beginne neu. Der alte Stand wird dann gelöscht.</p>
+    <div class="actions"><button class="btn" id="cont" type="button">Weiterspielen</button><button class="btn ghost" id="newg" type="button">Neu beginnen</button></div></div>`;
+  $('#cont').addEventListener('click', () => { askResume = false; renderAll(true); });
+  $('#newg').addEventListener('click', () => { askResume = false; S = fresh(); save(); renderAll(true); });
 }
 function renderStage(k) {
   const st = STAGES[k];
   const rooms = ROOMS.map((r, i) => r.stage === k ? i + 1 : null).filter(Boolean);
   $('#main').innerHTML = `<div class="intro stagecard s${k}">
-    <div class="room-head"><div class="eyebrow">Akten ${rooms[0]}–${rooms[rooms.length - 1]}</div></div>
+    <div class="room-head"><div class="eyebrow">${UP} ${rooms[0]}–${rooms[rooms.length - 1]}</div></div>
     <p class="bigstage">${st.name}: ${st.title}</p>
     <p>${esc(st.text)}</p>
     <div><button class="btn" id="go" type="button">Los geht's</button></div></div>`;
   $('#go').addEventListener('click', () => { S.stageSeen[k] = true; save(); renderAll(true); });
 }
 function renderDoor() {
-  $('#main').innerHTML = `<div class="room-head"><div class="eyebrow">Ausgang</div><h2>Das Passwort</h2></div>
-    <p class="story">Alle acht Akten sind bearbeitet. Am Ausgang des Archivs verlangt ein Terminal ein Passwort: die alte Berufsbezeichnung für Landvermesser. Setze deine Buchstaben in der Reihenfolge der Akten zusammen.</p>
-    <div class="letters" aria-label="Deine Buchstaben">${ROOMS.map(r => `<span>${r.letter}</span>`).join('')}</div>
-    <div class="actions"><label for="word" class="sr">Lösungswort</label><input id="word" class="word-input" autocomplete="off" spellcheck="false" placeholder="Passwort"><button class="btn" id="open" type="button">Ausgang öffnen</button></div>
+  $('#main').innerHTML = `<div class="room-head"><div class="eyebrow">Ausgang</div><h2>${esc(CONFIG.doorTitle)}</h2></div>
+    <p class="story">${esc(CONFIG.doorStory)}</p>
+    <div class="letters" aria-label="Deine Buchstaben">${ROOMS.map((r, i) => `<span>${S.earned[i] ? r.letter : '?'}</span>`).join('')}</div>
+    <div class="actions"><label for="word" class="sr">Lösungswort</label><input id="word" class="word-input" autocomplete="off" spellcheck="false" placeholder="Lösungswort"><button class="btn" id="open" type="button">Öffnen</button></div>
     <div class="fb" id="doorfb" role="status" aria-live="polite"></div>`;
   const go = () => {
     const v = $('#word').value.trim().toUpperCase().replace(/\s+/g, '');
     if (v === WORD) { S.end = Date.now(); save(); renderAll(true); return; }
     const fb = $('#doorfb'); fb.className = 'fb hint';
-    fb.innerHTML = '<b>Hinweis:</b> Lies die Buchstaben von Akte 1 bis Akte 8 der Reihe nach.';
+    fb.innerHTML = `<b>Hinweis:</b> Lies die Buchstaben von ${U} 1 bis ${U} ${N} der Reihe nach.`;
   };
   $('#open').addEventListener('click', go);
   $('#word').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
@@ -1151,11 +1463,19 @@ function renderDoor() {
 function mmss(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 
 function resultText() {
-  const lines = ['Escape-Spiel „Das Vermessungsamt – Teil 2“: Ergebnis', `Zeit: ${mmss(S.end - S.start)} min`, ''];
+  const lines = [`Escape-Spiel „${CONFIG.title}“: ${S.end ? 'Ergebnis' : 'Zwischenstand'}`];
+  if (S.name) lines.push(`Kürzel: ${S.name}`);
+  lines.push(`Stand: ${progressText()}`, `Zeit: ${S.start ? mmss((S.end || Date.now()) - S.start) : '00:00'} min`);
+  if (S.teacher) lines.push('Achtung: Der Lehrkraft-Modus wurde genutzt, Aufgaben wurden übersprungen.');
+  lines.push('');
   [1, 2, 3].forEach(k => {
     lines.push(`${STAGES[k].name} – ${STAGES[k].title}`);
-    ROOMS.forEach((r, i) => { if (r.stage === k) lines.push(`  Akte ${i + 1} (${r.title}): ${S.fails[i]} Fehlversuch(e), ${S.tips[i]} Tipp(s)`); });
+    ROOMS.forEach((r, i) => { if (r.stage === k) lines.push(`  ${U} ${i + 1} (${r.title}): ${S.earned[i] ? 'gelöst' : 'offen'}${S.direct[i] ? ', ohne Teilschritte' : ''}, ${S.fails[i]} Fehlversuch(e), ${S.tips[i]} Tipp(s)`); });
   });
+  lines.push(`Meisterfrage am Ausgang: ${S.doorQ ? 'gelöst' : 'offen'}, ${S.fails[N]} Fehlversuch(e), ${S.tips[N]} Tipp(s)`);
+  BONUS.forEach((r, j) => { const i = N + 1 + j; if (S.bonusDone[j] || S.fails[i] || S.tips[i]) lines.push(`Sternchen-${U} „${r.title}“: ${S.bonusDone[j] ? 'gelöst' : 'begonnen'}, ${S.fails[i]} Fehlversuch(e), ${S.tips[i]} Tipp(s)`); });
+  lines.push('', 'Nach Arbeitsschritt:');
+  TAGS.forEach(t => { const v = S.tag[t]; if (v) lines.push(`  ${t}: ${v.f} Fehlversuch(e), ${v.t} Tipp(s)`); });
   lines.push('', 'Selbsteinschätzung:');
   ASSESS.forEach((a, i) => lines.push(`  ${a} – ${S.assess[i] != null ? SCALE[S.assess[i]] : 'nicht angegeben'}`));
   return lines.join('\n');
@@ -1171,44 +1491,64 @@ function copyText(t, done) {
 }
 
 function renderEnd() {
-  const tf = S.fails.reduce((a, b) => a + b, 0), tt = S.tips.reduce((a, b) => a + b, 0);
+  const tf = S.fails.slice(0, N + 1).reduce((a, b) => a + b, 0), tt = S.tips.slice(0, N + 1).reduce((a, b) => a + b, 0);
   const rows = [1, 2, 3].map(k => ROOMS.map((r, i) => r.stage !== k ? '' :
-    `<tr><td class="stage-cell">${STAGES[k].name}</td><td>${i + 1}</td><td>${esc(r.title)}</td><td class="n">${S.fails[i]}</td><td class="n">${S.tips[i]}</td></tr>`).join('')).join('');
-  $('#main').innerHTML = `<div class="room-head"><div class="eyebrow">Geschafft</div><h2>GEOMETER – Auftrag erledigt!</h2></div>
-    <p class="story">Der Ausgang öffnet sich. „Geometer“ ist der alte Name für Landvermesser, und das bist du jetzt auch. Du hast alle acht Akten in <strong>${mmss(S.end - S.start)}</strong> Minuten bearbeitet, mit <strong>${tf}</strong> Fehlversuch${tf === 1 ? '' : 'en'} und <strong>${tt}</strong> Tipp${tt === 1 ? '' : 's'}.</p>
-    <div class="tbl-wrap"><table><thead><tr><th>Stufe</th><th>Akte</th><th>Thema</th><th style="text-align:right">Fehlversuche</th><th style="text-align:right">Tipps</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="story" style="color:var(--muted)">Die Akten mit vielen Fehlversuchen oder Tipps zeigen, was du noch einmal üben solltest. Zeig diese Übersicht gern deiner Lehrkraft.</p>
+    `<tr><td class="stage-cell">${STAGES[k].name}</td><td>${i + 1}</td><td>${esc(r.title)}${S.direct[i] ? ' <small>(ohne Teilschritte)</small>' : ''}</td><td class="n">${S.fails[i]}</td><td class="n">${S.tips[i]}</td></tr>`).join('')).join('') +
+    `<tr><td class="stage-cell">Ausgang</td><td></td><td>Meisterfrage</td><td class="n">${S.fails[N]}</td><td class="n">${S.tips[N]}</td></tr>`;
+  const tagRows = TAGS.map(t => { const v = S.tag[t] || { f: 0, t: 0 }; return `<tr><td>${t}</td><td class="n">${v.f}</td><td class="n">${v.t}</td></tr>`; }).join('');
+  const bonus = B ? `<h3 class="sub">Sternchen-${UP} für Profis (freiwillig)</h3><p class="story" style="color:var(--muted)">Keine Buchstaben, nur Ruhm. Die Ergebnisse kommen mit in die Übersicht.</p><div class="bonus-list">${BONUS.map((r, j) => `<div class="bonus-item"><p><strong>${esc(r.title)}</strong><br><span style="color:var(--muted)">${esc(r.teaser || '')}</span></p>${S.bonusDone[j] ? '<span style="color:var(--ok);font-weight:700">✓ gelöst</span>' : `<button class="btn ghost" data-bonus="${j}" type="button">Starten</button>`}</div>`).join('')}</div>` : '';
+  $('#main').innerHTML = `<div class="room-head"><div class="eyebrow">Geschafft</div><h2>${esc(CONFIG.endTitle)}</h2></div>
+    <p class="story">${esc(CONFIG.endText)} Du hast <strong>${mmss(S.end - S.start)}</strong> Minuten gebraucht, mit <strong>${tf}</strong> Fehlversuch${tf === 1 ? '' : 'en'} und <strong>${tt}</strong> Tipp${tt === 1 ? '' : 's'}.</p>
+    ${S.teacher ? '<p class="teacher-warn">Der Lehrkraft-Modus wurde genutzt. Aufgaben wurden übersprungen.</p>' : ''}
+    <div class="tbl-wrap"><table><thead><tr><th>Stufe</th><th>${U}</th><th>Thema</th><th style="text-align:right">Fehlversuche</th><th style="text-align:right">Tipps</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <h3 class="sub">Wo hat es gehakt?</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Arbeitsschritt</th><th style="text-align:right">Fehlversuche</th><th style="text-align:right">Tipps</th></tr></thead><tbody>${tagRows}</tbody></table></div>
+    <p class="story" style="color:var(--muted)">Viele Fehlversuche beim <em>Ordnen</em> heißen: Seiten und Gegenwinkel noch einmal üben. Beim <em>Entscheiden</em>: wann welcher Satz passt. Beim <em>Rechnen</em>: Formel umstellen und Taschenrechner. Zeig diese Übersicht gern deiner Lehrkraft.</p>
     <div class="scale"><h3 style="font-family:var(--font-display);margin:0">Wie sicher bist du jetzt?</h3>
     ${ASSESS.map((a, i) => `<div class="item"><span>${esc(a)}</span><div class="opts" role="radiogroup" aria-label="${esc(a)}">${SCALE.map((s, j) => `<label><input type="radio" name="as${i}" value="${j}"${S.assess[i] === j ? ' checked' : ''}> ${s}</label>`).join('')}</div></div>`).join('')}
     </div>
-    <div class="actions"><button class="btn" id="copy" type="button">Ergebnis als Text kopieren</button><span id="copyinfo" role="status" style="color:var(--muted);font-size:15px"></span></div>`;
+    <div class="actions"><button class="btn" id="copy" type="button">Ergebnis als Text kopieren</button><span id="copyinfo" role="status" style="color:var(--muted);font-size:15px"></span></div>
+    ${bonus}`;
   document.querySelectorAll('.scale input').forEach(inp => inp.addEventListener('change', () => {
     S.assess[inp.name.slice(2)] = +inp.value; save();
   }));
   $('#copy').addEventListener('click', () => copyText(resultText(), ok => {
-    $('#copyinfo').textContent = ok ? 'Kopiert. Du kannst den Text jetzt einfügen.' : 'Kopieren hat nicht geklappt. Mach bitte ein Foto der Tabelle.';
+    $('#copyinfo').textContent = ok ? 'Kopiert. Du kannst den Text jetzt einfügen.' : 'Kopieren hat nicht geklappt. Mach bitte ein Foto der Tabellen.';
   }));
+  document.querySelectorAll('[data-bonus]').forEach(b => b.addEventListener('click', () => {
+    S.room = N + 1 + (+b.dataset.bonus); S.step = 0; S.roomDone = false; save(); renderAll(true);
+  }));
+}
+
+function renderFoot() {
+  const f = $('#foot');
+  if (!S.started || S.end) { f.innerHTML = ''; return; }
+  f.innerHTML = `<button class="btn ghost" id="interim" type="button">Zwischenstand kopieren</button><span id="interiminfo" role="status"></span>`;
+  $('#interim').addEventListener('click', () => copyText(resultText(), ok => { $('#interiminfo').textContent = ok ? 'Kopiert.' : 'Kopieren hat nicht geklappt.'; }));
 }
 
 function renderAll(focus) {
   renderLocks();
+  renderFoot();
   if (!S.started) renderStart();
+  else if (askResume) renderResume();
   else if (S.room < N && S.step === 0 && !S.roomDone && !S.stageSeen[ROOMS[S.room].stage]) renderStage(ROOMS[S.room].stage);
-  else if (S.room < N) { renderRoom(focus); return; }
+  else if (S.room < N || S.room > N || (S.room === N && !S.doorQ)) { renderRoom(focus); return; }
   else if (!S.end) renderDoor();
   else renderEnd();
   if (focus) $('#main').focus();
 }
 
-/* Lehrkraft-Modus (?lehrkraft=1): Sprung zu jeder Akte zum Testen, ohne Lösungen */
+/* Lehrkraft-Modus (?lehrkraft=1): Sprung zu jeder Aufgabe zum Testen. Wird im Ergebnis vermerkt. */
 function wireTeacher() {
   if (!TEACHER) return;
-  $('#teacherBox').innerHTML = `<label class="teacher">Lehrkraft: <select id="jump" aria-label="Zu Akte springen"><option value="">Akte wählen …</option>${ROOMS.map((r, i) => `<option value="${i}">Akte ${i + 1}: ${esc(r.title)}</option>`).join('')}<option value="${N}">Ausgang</option></select></label>`;
+  $('#teacherBox').innerHTML = `<label class="teacher">Lehrkraft: <select id="jump" aria-label="Springen zu"><option value="">Springen zu …</option>${ROOMS.map((r, i) => `<option value="${i}">${U} ${i + 1}: ${esc(r.title)}</option>`).join('')}<option value="${N}">Ausgang (Meisterfrage)</option>${BONUS.map((r, j) => `<option value="${N + 1 + j}">Sternchen: ${esc(r.title)}</option>`).join('')}</select></label>`;
   $('#jump').addEventListener('change', e => {
     if (e.target.value === '') return;
     const i = +e.target.value;
-    S.started = true; if (!S.start) S.start = Date.now();
-    S.room = i; S.step = 0; S.roomDone = false; S.end = null;
+    S.started = true; askResume = false; if (!S.start) S.start = Date.now();
+    S.room = i; S.step = 0; S.roomDone = false; S.teacher = true;
+    if (i <= N) { S.end = null; S.doorQ = false; }
     S.stageSeen = { 1: true, 2: true, 3: true };
     save(); renderAll(true);
     e.target.value = '';
@@ -1221,12 +1561,22 @@ function wireRestart() {
   box.innerHTML = '<button class="btn ghost" id="restart" type="button">Neu starten</button>';
   $('#restart').addEventListener('click', () => {
     box.innerHTML = '<span class="confirm">Fortschritt löschen? <button class="btn ghost" id="yes" type="button">Ja, neu starten</button><button class="btn ghost" id="no" type="button">Abbrechen</button></span>';
-    $('#yes').addEventListener('click', () => { S = fresh(); save(); wireRestart(); renderAll(true); });
+    $('#yes').addEventListener('click', () => { S = fresh(); askResume = false; save(); wireRestart(); renderAll(true); });
     $('#no').addEventListener('click', wireRestart);
   });
 }
 
-function tick() { $('#clock').textContent = S.start ? mmss((S.end || Date.now()) - S.start) : '00:00'; }
+/* Stoppuhr: Antippen blendet die Zeit aus und wieder ein */
+let clockHidden = false;
+try { clockHidden = localStorage.getItem(CONFIG.key + '-uhr') === 'aus'; } catch (e) { /* egal */ }
+function tick() {
+  const c = $('#clock');
+  c.textContent = clockHidden ? 'Zeit einblenden' : (S.start ? mmss((S.end || Date.now()) - S.start) : '00:00');
+  c.setAttribute('aria-label', clockHidden ? 'Zeit einblenden' : 'Verstrichene Zeit, antippen zum Ausblenden');
+}
+$('#clock').addEventListener('click', () => { clockHidden = !clockHidden; try { localStorage.setItem(CONFIG.key + '-uhr', clockHidden ? 'aus' : 'an'); } catch (e) { /* egal */ } tick(); });
+
+$('#formulas').innerHTML = FORMULAS.map(f => `<div><h3>${esc(f[0])}</h3><p>${f[1].map(esc).join('<br>')}</p><small>${esc(f[2])}</small></div>`).join('');
 setInterval(tick, 1000);
 tick();
 wireTeacher();

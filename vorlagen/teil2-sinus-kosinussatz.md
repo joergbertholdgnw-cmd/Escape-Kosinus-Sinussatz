@@ -75,7 +75,7 @@ Ordne fünf Situationen per Drag-and-drop dem passenden Verfahren zu:
 | Zwei Wanderwege gehen von einer Kreuzung ab (3,2 km und 4,5 km lang) und bilden 58°. Wie weit liegen die Enden auseinander? | Kosinussatz (SWS) |
 | Ein dreieckiges Segel hat die Seiten 4 m, 5 m und 6 m. Wie groß ist der Winkel am Mast? | Kosinussatz (SSS) |
 | Zwei Förster peilen ein Feuer vom Ende einer 2 km langen Strecke mit 48° und 71° an. | Sinussatz (WSW) |
-| Ein Stützbalken: zwei Seiten bekannt und der Winkel gegenüber der kürzeren. | Sinussatz, Vorsicht: evtl. zwei Lösungen (SsW) |
+| Ein Stützbalken: zwei Seiten bekannt und der Winkel gegenüber der kürzeren. | Sinussatz, Vorsicht: evtl. zwei Lösungen (sSW) |
 
 - Raum öffnet sich bei fünf richtigen Zuordnungen.
 - Hinweise: (1) „Gibt es einen rechten Winkel?“ (2) „Ist ein Paar aus Seite und gegenüberliegendem Winkel vollständig?“ (3) „Liegt der bekannte Winkel zwischen den Seiten oder gegenüber?“
@@ -112,7 +112,7 @@ Ein Grundstück hat die Form eines Vierecks ABCD. Gemessen wurden: AB = 60 m, BC
 #### Raum 8 – Die verlorene Drohne (Buchstabe R) · mehrdeutiger Fall im Kontext
 Eine Vermessungsdrohne hat den Funkkontakt verloren. Station A meldet: Abstand zur Drohne 120 m. Die Stationen A und B sind 150 m voneinander entfernt. Station B peilt die Drohne unter 40° zur Strecke BA an. Wie weit ist die Drohne von Station B entfernt?
 
-- Strukturieren: Gegeben sind zwei Seiten und ein Winkel, der nicht eingeschlossen ist (SsW, 40° liegt der kürzeren Seite 120 m gegenüber).
+- Strukturieren: Gegeben sind zwei Seiten und ein Winkel, der nicht eingeschlossen ist (sSW, 40° liegt der kürzeren Seite 120 m gegenüber).
 - Auswahlfrage: „Wie viele Positionen sind möglich?“ (0 / 1 / 2) → **2**
 - Lösungen: ∠C₁ ≈ 53,5° → **BC₁ ≈ 186,35 m**; ∠C₂ ≈ 126,5° → **BC₂ ≈ 43,47 m**
 - Modellieren: Zusatzinformation „Station B meldet: Die Drohne ist mehr als 100 m entfernt.“ → Welche Position ist richtig? → **BC ≈ 186,35 m**
@@ -150,7 +150,7 @@ STUFEN (in der Fortschrittsleiste farblich kennzeichnen)
 Stufe I „Anwenden“: Räume 1–3. Stufe II „Entscheiden“: Räume 4–6. Stufe III „Kombinieren und Modellieren“: Räume 7–8. Beim Übergang in eine neue Stufe kurze Zwischenkarte („Stufe II: Jetzt musst du selbst entscheiden, welcher Satz passt.“).
 
 DIDAKTISCHER KERN (in jedem Rechenraum genau in dieser Reihenfolge)
-1. Strukturieren: Die Lernenden markieren in der SVG-Skizze, welche Seite welchem Winkel gegenüberliegt, oder beantworten per Auswahl, ob ein vollständiges Paar „Seite + gegenüberliegender Winkel“ bekannt ist bzw. welcher Fall vorliegt (SSS, SWS, WSW, SsW).
+1. Strukturieren: Die Lernenden markieren in der SVG-Skizze, welche Seite welchem Winkel gegenüberliegt, oder beantworten per Auswahl, ob ein vollständiges Paar „Seite + gegenüberliegender Winkel“ bekannt ist bzw. welcher Fall vorliegt (SSS, SWS, WSW, SSW).
 2. Begründet auswählen: Verfahren (Sinussatz / Kosinussatz / Trigonometrie im rechtwinkligen Dreieck) UND eine Begründung aus 3–4 Vorgaben wählen. Erst wenn beides stimmt, wird das Rechenfeld freigeschaltet. Bei mehrschrittigen Räumen erfolgt die Verfahrenswahl vor jedem Schritt erneut.
 3. Anwenden: Ergebnis eingeben. Dezimalkomma UND Dezimalpunkt akzeptieren, Einheiten im Eingabefeld ignorieren. Toleranz ±0,1 bei Längen, ±0,2° bei Winkeln. Bei Folgeschritten mit dem exakten Zwischenwert weiterrechnen, aber gerundete Eingaben (Zwischenergebnis auf 2 Nachkommastellen) ebenfalls innerhalb der Toleranz akzeptieren.
 4. Beurteilen: kurze Plausibilitätsfrage als Auswahl (Single Choice), wie unten je Raum angegeben.
@@ -190,13 +190,13 @@ Hinweise: (1) „Welcher Winkel fehlt noch? Denk an die Winkelsumme.“ (2) „W
 Fehlwerte: 765,8 (falscher Winkel 52° statt 67° im Zähler) → „Liegt 52° wirklich AC gegenüber?“
 
 Raum 4 – Die Aktensortierung (Buchstabe M), Stufe II, keine Rechnung
-Zuordnung per Drag-and-drop (zusätzlich per Antippen bzw. Tastatur bedienbar: Karte wählen, dann Zielfeld wählen). Fünf Zielfelder: „Rechtwinkliges Dreieck (sin/cos/tan)“, „Kosinussatz (SWS)“, „Kosinussatz (SSS)“, „Sinussatz (WSW)“, „Sinussatz – Vorsicht, evtl. zwei Lösungen (SsW)“.
+Zuordnung per Drag-and-drop (zusätzlich per Antippen bzw. Tastatur bedienbar: Karte wählen, dann Zielfeld wählen). Fünf Zielfelder: „Rechtwinkliges Dreieck (sin/cos/tan)“, „Kosinussatz (SWS)“, „Kosinussatz (SSS)“, „Sinussatz (WSW)“, „Sinussatz – Vorsicht, evtl. zwei Lösungen (sSW)“.
 Karten:
 - Eine 6 m lange Leiter lehnt unter 70° an einer senkrechten Wand. Wie hoch reicht sie? → Rechtwinkliges Dreieck
 - Zwei Wanderwege gehen von einer Kreuzung ab (3,2 km und 4,5 km) und bilden 58°. Wie weit liegen die Enden auseinander? → Kosinussatz (SWS)
 - Ein dreieckiges Segel hat die Seiten 4 m, 5 m und 6 m. Wie groß ist der Winkel am Mast? → Kosinussatz (SSS)
 - Zwei Förster peilen ein Feuer von den Enden einer 2 km langen Strecke unter 48° und 71° an. → Sinussatz (WSW)
-- Ein Stützbalken: zwei Seiten sind bekannt und der Winkel gegenüber der kürzeren Seite. → Sinussatz, evtl. zwei Lösungen (SsW)
+- Ein Stützbalken: zwei Seiten sind bekannt und der Winkel gegenüber der kürzeren Seite. → Sinussatz, evtl. zwei Lösungen (sSW)
 Button „Prüfen“: falsch zugeordnete Karten werden markiert (ohne die richtige Lösung zu zeigen). Raum öffnet sich bei 5 richtigen Zuordnungen.
 Hinweise: (1) „Gibt es einen rechten Winkel?“ (2) „Ist ein Paar aus Seite und gegenüberliegendem Winkel vollständig?“ (3) „Liegt der bekannte Winkel zwischen den Seiten oder einer Seite gegenüber?“
 
@@ -230,7 +230,7 @@ Hinweise: (1) „Teile das Viereck entlang der Diagonalen AC.“ (2) „Im Dreie
 
 Raum 8 – Die verlorene Drohne (Buchstabe R), Stufe III, Endgegner
 Text: Eine Vermessungsdrohne hat den Funkkontakt verloren. Station A meldet: Abstand zur Drohne 120 m. Die Stationen A und B sind 150 m voneinander entfernt. Station B peilt die Drohne unter 40° zur Strecke BA an. Wie weit ist die Drohne von Station B entfernt?
-Strukturieren: Fall bestimmen → SsW (der 40°-Winkel liegt der kürzeren Seite 120 m gegenüber).
+Strukturieren: Fall bestimmen → sSW (der 40°-Winkel liegt der kürzeren Seite 120 m gegenüber).
 Auswahlfrage: „Wie viele mögliche Positionen der Drohne gibt es?“ (0 / 1 / 2) → 2.
 Dann beide Abstände eingeben (Reihenfolge egal): 186,35 m und 43,47 m. Hintergrundwerte: ∠C₁ = 53,5°, ∠A₁ = 86,5°; ∠C₂ = 126,5°, ∠A₂ = 13,5°.
 SVG: Nach richtiger Eingabe zeigt die Skizze animiert beide möglichen Drohnenpositionen auf dem Peilstrahl von B (Kreisbogen um A mit Radius 120 m schneidet den Strahl zweimal).
@@ -242,7 +242,7 @@ GESTALTUNG
 - Jeder Raum als „Akte“ (Karteikarten-Optik) mit schlichter, maßstabsgetreu wirkender SVG-Skizze; gegebene Größen farbig, gesuchte Größe mit „?“, bereits berechnete Zwischenwerte erscheinen nachträglich in der Skizze.
 - Fortschrittsleiste oben mit 8 Schloss-Symbolen in drei Stufenfarben, darunter die gesammelten Buchstaben.
 - Ruhiges, gut lesbares Design, große Schrift, hoher Kontrast, responsiv für Tablet und Smartphone, alle Bedienelemente per Tastatur erreichbar, Fokus sichtbar.
-- Formelkarte zum Aufklappen: Sinussatz, Kosinussatz (für Seite und nach Winkel umgestellt), Winkelsumme, Entscheidungshilfe „SSS/SWS → Kosinussatz, WSW/SsW → Sinussatz“, aber ohne Lösungen.
+- Formelkarte zum Aufklappen: Sinussatz, Kosinussatz (für Seite und nach Winkel umgestellt), Winkelsumme, Entscheidungshilfe „SSS/SWS → Kosinussatz, WSW/SSW → Sinussatz“ mit dem Zusatz „SsW (Winkel gegenüber der längeren Seite): eindeutig; sSW (Winkel gegenüber der kürzeren Seite): 0, 1 oder 2 Dreiecke“, aber ohne Lösungen.
 - Kein Zeitlimit; optional eine Stoppuhr, die nur angezeigt wird.
 
 ABSCHLUSS
@@ -256,3 +256,22 @@ TECHNISCHES
 - Code übersichtlich kommentieren. Raumdaten (Texte, Werte, Toleranzen, Begründungen, Hinweise, Fehlwerte) in einem gut editierbaren JavaScript-Array am Anfang der Datei ablegen, damit die Lehrkraft Werte leicht ändern kann.
 - Lehrkraft-Modus über den URL-Parameter ?lehrkraft=1: zeigt einen Sprung zu jedem Raum (zum Testen), aber keine Lösungen.
 ```
+
+---
+
+## Überarbeitung Dezember 2026 (Version 2)
+
+Das fertige Spiel weicht in diesen Punkten vom Coding-Prompt oben ab. Maßgeblich ist das Spiel selbst, alle Werte stehen im Datenteil am Anfang des Scripts.
+
+- **Bezeichnung des mehrdeutigen Falls:** SSW als Oberbegriff. SsW (Winkel gegenüber der längeren Seite) ist eindeutig, sSW (Winkel gegenüber der kürzeren Seite) kann 0, 1 oder 2 Dreiecke liefern. Das passt zur Konvention des Kongruenzsatzes SsW.
+- **Stufe III ohne vorgegebene Teilschritte:** Zuerst wird nur das Ergebnis gefragt. Teilschritte erscheinen auf Wunsch („Ich brauche eine Struktur“, zählt als Tipp). Die Prüfen-Frage am Ende bleibt.
+- **Meisterfrage am Ausgang:** eine Aufgabe ohne Teilschritte, bevor das Lösungswort eingegeben wird.
+- **Sternchen-Aufgaben:** freiwillige Zusatzaufgaben nach dem Ausgang, ohne Buchstaben.
+- **Kontrollfrage nach zwei Fehlversuchen beim Entscheiden:** „Ist ein vollständiges Paar bekannt?“ muss richtig beantwortet sein, bevor erneut gewählt werden kann.
+- **Auswahlantworten werden gemischt** (außer bei natürlicher Reihenfolge wie 0/1/2), die Antworten sind ähnlich lang formuliert.
+- **Auswertung nach Arbeitsschritt** (Ordnen, Entscheiden, Rechnen, Prüfen, Modellieren, Planen), optionales Kürzel, Zwischenstand kopieren, Vermerk bei Nutzung des Lehrkraft-Modus.
+- **Teil 1, Raum 8:** Die Prüfen-Frage verlangt jetzt beide Bedingungen (α spitz und a < b). Die Sternchen-Aufgabe „Null, eins oder zwei?“ ergänzt die Fälle ohne Dreieck und mit genau einem Dreieck.
+- **Teil 2, Akte 6:** Die Entfernung HP wird zuerst gefragt, der Innenwinkel bei B ist in der Skizze nicht mehr vorgegeben. Wer 35° einsetzt, landet in der Falle (8,40 km) und bekommt den Plausibilitätshinweis.
+- **Teil 2, Akte 8:** Toleranz 0,15 m, damit auch mit gerundeten Winkeln gerechnete Werte zählen. Neue Zusatzinformation: „Die Drohne war weiter von Station B entfernt als von Station A“.
+- **Teil 2, Akte 4:** Leiter „bildet mit dem Boden 70°“, Stützbalken als echte Sachsituation (sSW).
+- **Keine externen Schriften** mehr, die Seite lädt nichts von fremden Servern.
