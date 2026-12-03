@@ -1,4 +1,4 @@
-# Escape-Spiel „Das Vermessungsamt – Teil 2“: Sinus- und Kosinussatz – Klasse 10
+# Escape-Spiel „Das Vermessungsamt – Teil 2“: Sinus- und Kosinussatz – Jahrgang 9
 
 ## 1. Rahmen
 
@@ -141,7 +141,7 @@ Eine Vermessungsdrohne hat den Funkkontakt verloren. Station A meldet: Abstand z
 > Den folgenden Block vollständig in Claude (oder ein anderes KI-Werkzeug) kopieren. Er enthält alle Werte, das Dokument oben wird nicht zusätzlich benötigt.
 
 ```
-Erstelle eine eigenständige, interaktive HTML-Anwendung (eine einzige Datei mit HTML, CSS und JavaScript, ohne externe Abhängigkeiten außer optional einer CDN-Schriftart) für ein digitales Escape-Spiel „Das Vermessungsamt – Teil 2: Sinus- und Kosinussatz“ für Schülerinnen und Schüler der Klasse 10 eines Gymnasiums. Alle Texte auf Deutsch, die Lernenden werden mit „du“ angesprochen.
+Erstelle eine eigenständige, interaktive HTML-Anwendung (eine einzige Datei mit HTML, CSS und JavaScript, ohne externe Abhängigkeiten außer optional einer CDN-Schriftart) für ein digitales Escape-Spiel „Das Vermessungsamt – Teil 2: Sinus- und Kosinussatz“ für Schülerinnen und Schüler des Jahrgangs 9 eines Gymnasiums. Alle Texte auf Deutsch, die Lernenden werden mit „du“ angesprochen.
 
 RAHMENHANDLUNG
 Nach der Flucht aus dem alten Vermessungsamt (Teil 1) bekommen die Lernenden einen Auftrag: Im Archiv liegen acht unerledigte Vermessungsakten, jede mit einem Zahlenschloss gesichert. Wer eine Akte löst, erhält einen Buchstaben. Die 8 Buchstaben ergeben das Lösungswort GEOMETER (alter Name für Landvermesser), mit dem sich der Ausgang öffnet. Startbildschirm mit kurzer Geschichte (3–4 Sätze) und Button „Archiv betreten“.

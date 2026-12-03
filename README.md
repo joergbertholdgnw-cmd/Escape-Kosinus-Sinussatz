@@ -1,6 +1,6 @@
 # Das Vermessungsamt – Escape-Spiele zum Sinus- und Kosinussatz
 
-Digitale Escape-Spiele für Mathematik, Klasse 10 (Gymnasium). Jedes Spiel ist eine einzelne HTML-Datei, die ohne Installation im Browser läuft, auf Tablet, Smartphone oder PC. Die Seiten laden nichts von fremden Servern.
+Digitale Escape-Spiele für Mathematik, Jahrgang 9 (Gymnasium). Jedes Spiel ist eine einzelne HTML-Datei, die ohne Installation im Browser läuft, auf Tablet, Smartphone oder PC. Die Seiten laden nichts von fremden Servern.
 
 | Datei | Inhalt | Lösungswort |
 |---|---|---|
