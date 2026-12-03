@@ -123,3 +123,20 @@ TECHNISCHES
 ## Hinweis zur Anpassung
 
 Falls der Kosinussatz in der Klasse noch nicht behandelt wurde: In Raum 3 die Kategorie „Kosinussatz“ durch „Mit dem Sinussatz allein nicht lösbar“ ersetzen und Raum 5 nur bis zur begründeten Entscheidung spielen lassen (ohne Rechnung).
+
+---
+
+## Überarbeitung Dezember 2026 (Version 2)
+
+Das fertige Spiel weicht in diesen Punkten vom Coding-Prompt oben ab. Maßgeblich ist das Spiel selbst, alle Werte stehen im Datenteil am Anfang des Scripts.
+
+- **Bezeichnung des mehrdeutigen Falls:** SSW als Oberbegriff. SsW (Winkel gegenüber der längeren Seite) ist eindeutig, sSW (Winkel gegenüber der kürzeren Seite) kann 0, 1 oder 2 Dreiecke liefern. Das passt zur Konvention des Kongruenzsatzes SsW.
+- **Stufe III ohne vorgegebene Teilschritte:** Zuerst wird nur das Ergebnis gefragt. Teilschritte erscheinen auf Wunsch („Ich brauche eine Struktur“, zählt als Tipp). Die Prüfen-Frage am Ende bleibt.
+- **Meisterfrage am Ausgang:** eine Aufgabe ohne Teilschritte, bevor das Lösungswort eingegeben wird.
+- **Sternchen-Aufgaben:** freiwillige Zusatzaufgaben nach dem Ausgang, ohne Buchstaben.
+- **Kontrollfrage nach zwei Fehlversuchen beim Entscheiden:** „Ist ein vollständiges Paar bekannt?“ muss richtig beantwortet sein, bevor erneut gewählt werden kann.
+- **Auswahlantworten werden gemischt** (außer bei natürlicher Reihenfolge wie 0/1/2), die Antworten sind ähnlich lang formuliert.
+- **Auswertung nach Arbeitsschritt** (Ordnen, Entscheiden, Rechnen, Prüfen, Modellieren, Planen), optionales Kürzel, Zwischenstand kopieren, Vermerk bei Nutzung des Lehrkraft-Modus.
+- **Raum 8:** Die Prüfen-Frage verlangt jetzt beide Bedingungen (α spitz und a < b). Die Sternchen-Aufgabe „Null, eins oder zwei?“ ergänzt die Fälle ohne Dreieck und mit genau einem Dreieck.
+- **Gleiche Engine wie Teil 2:** Startbildschirm mit drei Stufen, Tipp-Button, Lehrkraft-Modus, Ergebnis kopieren.
+- **Keine externen Schriften** mehr, die Seite lädt nichts von fremden Servern.
